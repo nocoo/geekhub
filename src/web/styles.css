@@ -1056,7 +1056,7 @@ button.list-stat:hover {
 	letter-spacing: 0.7px;
 	color: hsl(var(--basalt-muted-foreground));
 }
-.app-footer > span:last-child {
+.app-footer > span:where(:last-child) {
 	font-family: inherit;
 	letter-spacing: 0;
 }
@@ -1335,7 +1335,7 @@ button.list-stat:hover {
 	margin: 0 0 6px 2px;
 	font-size: 12px;
 }
-.subscription-group-title > span:last-child {
+.subscription-group-title > span:where(:last-child) {
 	margin-left: auto;
 	color: hsl(var(--basalt-muted-foreground));
 	font-variant-numeric: tabular-nums;
@@ -1429,16 +1429,16 @@ button.list-stat:hover {
 	align-self: start;
 	font-size: 10px;
 }
-.category-fields > label:first-child {
+.category-fields > label:where(:first-child) {
 	grid-area: icon;
 }
-.category-fields > label:nth-child(2) {
+.category-fields > label:where(:nth-child(2)) {
 	grid-area: color;
 }
-.category-fields > button[type="submit"] {
+.category-fields > button:where([type="submit"]) {
 	grid-area: save;
 }
-.category-fields > button:last-child {
+.category-fields > button:where(:last-child) {
 	grid-area: delete;
 }
 .feed-diagnostics {
