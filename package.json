@@ -26,7 +26,7 @@
 		"prepare": "husky"
 	},
 	"dependencies": {
-		"@nocoo/basalt": "^3.6.0",
+		"@nocoo/basalt": "^3.6.3",
 		"@nocoo/next-ai": "0.4.0",
 		"@tanstack/react-query": "5.108.4",
 		"ai": "7.0.183",
