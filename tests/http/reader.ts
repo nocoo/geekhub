@@ -381,7 +381,7 @@ writeFileSync(
 			checks,
 			endpoints: [...covered].sort(),
 			coverage: `${covered.size}/${routes.length}`,
-			runtime: "Wrangler local Worker + SQLite",
+			runtime: "Cloudflare local Worker + SQLite",
 		},
 		null,
 		2,

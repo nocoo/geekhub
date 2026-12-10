@@ -5,6 +5,7 @@
 		"scripts",
 		"tests/http",
 		"tests/browser",
+		"cloudflare.config.ts",
 		"vite.config.ts",
 		"vitest.config.ts",
 		"playwright.config.ts"

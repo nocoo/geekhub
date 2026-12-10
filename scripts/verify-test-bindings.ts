@@ -1,27 +1,36 @@
-import { readFileSync, realpathSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { resolve, sep } from "node:path";
+import cloudflareConfig from "../cloudflare.config.ts";
+
+type ConfigFn = (ctx: { mode?: string; command?: string }) => {
+	worker: {
+		name?: string;
+		workersDev?: boolean;
+		domains?: string[];
+		env?: Record<string, { value?: string; id?: string; remote?: boolean }>;
+	};
+};
+
+export function resolveWorkerConfig(mode?: string) {
+	const fn = cloudflareConfig as unknown as ConfigFn;
+	return fn({ mode, command: mode === "production" ? "deploy" : "dev" }).worker;
+}
 
 export function verifyLocalBindings(statePath: string): void {
-	const config = JSON.parse(readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8"));
-	const local = config.env.local;
+	const prod = resolveWorkerConfig("production");
+	const test = resolveWorkerConfig("test");
 	const root = realpathSync(new URL("..", import.meta.url));
 	const state = realpathSync(statePath);
-	if (process.env.CLOUDFLARE_ENV !== "local" || local.vars.ENVIRONMENT !== "local") {
-		throw new Error("Tests require CLOUDFLARE_ENV=local");
+	if (test.env?.ENVIRONMENT?.value !== "local" || test.env?.RESOURCE_ENV?.value !== "test") {
+		throw new Error("Tests require local/test mode configuration");
 	}
-	if (!state.startsWith(resolve(root, ".wrangler/tests") + sep)) {
-		throw new Error("Tests require a dedicated .wrangler/tests/<run> directory");
+	if (!state.startsWith(resolve(root, ".cloudflare/tests") + sep)) {
+		throw new Error("Tests require a dedicated .cloudflare/tests/<run> directory");
 	}
-	if (local.routes.length || local.workers_dev || JSON.stringify(local).includes('"remote":true')) {
+	if (test.domains?.length || test.workersDev || JSON.stringify(test).includes('"remote":true')) {
 		throw new Error("Local tests cannot bind to remote resources or routes");
 	}
-	if (
-		local.d1_databases.some((db: { database_id: string }) =>
-			config.d1_databases.some(
-				(prod: { database_id: string }) => db.database_id === prod.database_id,
-			),
-		)
-	) {
+	if (!test.env?.DB?.id || !prod.env?.DB?.id || test.env.DB.id === prod.env.DB.id) {
 		throw new Error("Local database IDs must differ from production");
 	}
 }

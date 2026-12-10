@@ -14,14 +14,12 @@ try {
 } catch (error) {
 	if (error instanceof Error && error.message.includes("already in use")) throw error;
 }
-mkdirSync(".wrangler/tests", { recursive: true });
+mkdirSync(".cloudflare/tests", { recursive: true });
 mkdirSync(`test-results/${tier}`, { recursive: true });
-const state = mkdtempSync(resolve(".wrangler/tests", `${tier}-`));
-process.env.CLOUDFLARE_ENV = "local";
+const state = mkdtempSync(resolve(".cloudflare/tests", `${tier}-`));
 verifyLocalBindings(state);
 const env: Record<string, string | undefined> = {
 	...process.env,
-	CLOUDFLARE_ENV: "local",
 	GEEKHUB_TEST_STATE: state,
 	GEEKHUB_TEST_URL: base,
 	RESOURCE_ENV: "test",
@@ -49,7 +47,20 @@ try {
 	await executeLocalSql(state, await seedSql());
 	const log = openSync(`test-results/${tier}/server.log`, "w");
 	server = Bun.spawn(
-		["node", "node_modules/vite/bin/vite.js", "--host", "127.0.0.1", "--port", String(port)],
+		[
+			"bun",
+			"x",
+			"cf",
+			"dev",
+			"--mode",
+			"test",
+			"--",
+			"--host",
+			"127.0.0.1",
+			"--port",
+			String(port),
+			"--strictPort",
+		],
 		{ env, stdout: log, stderr: log },
 	);
 	const started = Date.now();

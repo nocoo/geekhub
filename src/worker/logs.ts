@@ -28,9 +28,9 @@ export class FeedLogCache extends DurableObject<Env> {
 	}
 }
 
-export function feedLogs(env: Env) {
+export function feedLogs(env: Env): DurableObjectStub<FeedLogCache> {
 	// GeekHub has one shared reader dataset, including its ephemeral activity.
-	return env.FEED_LOGS.getByName("reader");
+	return (env.FEED_LOGS as DurableObjectNamespace<FeedLogCache>).getByName("reader");
 }
 
 export async function activityLog(env: Env, entry: Omit<FetchLog, "id" | "created_at">) {

@@ -1,9 +1,20 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { demoArticleContent, demoHost, demoSources, demoTitles } from "../src/worker/local";
-import { verifyLocalBindings } from "./verify-test-bindings";
+import { resolveWorkerConfig, verifyLocalBindings } from "./verify-test-bindings";
 
 const quote = (value: string) => `'${value.replaceAll("'", "''")}'`;
+
+interface RawD1Statement {
+	success?: boolean;
+	results?: {
+		columns?: string[];
+		rows?: unknown[][];
+	};
+}
+
+export interface LocalSqlResult {
+	results: Record<string, unknown>[];
+}
 
 export async function seedSql(): Promise<string> {
 	const statements = [
@@ -27,39 +38,48 @@ export async function seedSql(): Promise<string> {
 	return statements.join("\n");
 }
 
-export async function executeLocalSql(state: string, sql: string): Promise<unknown> {
-	const filename = resolve(state, `query-${crypto.randomUUID()}.sql`);
-	writeFileSync(filename, sql);
+export async function executeLocalSql(state: string, sql: string): Promise<LocalSqlResult[]> {
+	const localDbId = resolveWorkerConfig("local").env?.DB?.id;
+	if (!localDbId) throw new Error("Missing local D1 database ID in cloudflare.config.ts");
 	const child = Bun.spawn(
 		[
 			"bun",
 			"x",
-			"wrangler",
+			"cf",
 			"d1",
-			"execute",
-			"geekhub-local",
+			"raw",
+			localDbId,
 			"--local",
-			"--config",
-			"wrangler.jsonc",
-			"--env",
+			"--mode",
 			"local",
 			"--persist-to",
 			state,
-			"--file",
-			filename,
-			"--json",
+			"--sql",
+			sql,
+			"-q",
 		],
-		{ stdout: "pipe", stderr: "pipe" },
+		{
+			env: { ...process.env, CI: "1" },
+			stdout: "pipe",
+			stderr: "pipe",
+		},
 	);
 	const [stdout, stderr, code] = await Promise.all([
 		new Response(child.stdout).text(),
 		new Response(child.stderr).text(),
 		child.exited,
 	]);
-	const { unlinkSync } = await import("node:fs");
-	unlinkSync(filename);
-	if (code) throw new Error(`Local SQLite command failed: ${stderr}`);
-	return JSON.parse(stdout);
+	if (code) throw new Error(`Local SQLite command failed: ${stderr || stdout}`);
+	const parsed = JSON.parse(stdout) as RawD1Statement[];
+	return parsed.map((statement) => {
+		const columns = statement.results?.columns ?? [];
+		const rows = statement.results?.rows ?? [];
+		return {
+			results: rows.map((row) =>
+				Object.fromEntries(columns.map((column, index) => [column, row[index]])),
+			),
+		};
+	});
 }
 
 export async function assertMarker(state: string) {
@@ -70,7 +90,7 @@ export async function assertMarker(state: string) {
 }
 
 if (import.meta.main) {
-	const state = ".wrangler/state";
+	const state = ".cloudflare/state";
 	mkdirSync(state, { recursive: true });
 	if (!existsSync(".dev.vars.local"))
 		writeFileSync(

@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { importSql, normalizeImport } from "../src/shared/import";
 import { executeLocalSql } from "./seed";
+import { resolveWorkerConfig } from "./verify-test-bindings";
 
 const args = process.argv.slice(2);
 const directory = resolve(args.find((arg) => !arg.startsWith("--")) ?? ".");
@@ -53,7 +54,7 @@ const sources = Object.fromEntries(
 	}),
 );
 const summary = {
-	target: remote ? "production D1 / geekhub-db" : "local Wrangler SQLite / geekhub-local",
+	target: remote ? "production D1 / geekhub-db" : "local D1 SQLite / geekhub-local",
 	categories: data.categories.length,
 	feeds: data.feeds.length,
 	directory: data.directory.length,
@@ -62,7 +63,7 @@ const summary = {
 };
 console.log(JSON.stringify(summary, null, 2));
 if (!checkOnly) {
-	const folder = resolve(".wrangler/imports", new Date().toISOString().replaceAll(":", "-"));
+	const folder = resolve(".cloudflare/imports", new Date().toISOString().replaceAll(":", "-"));
 	mkdirSync(folder, { recursive: true });
 	const sql = importSql(data);
 	const filename = resolve(folder, "import.sql");
@@ -70,37 +71,25 @@ if (!checkOnly) {
 	writeFileSync(resolve(folder, "manifest.json"), JSON.stringify(summary, null, 2));
 	let result: unknown;
 	if (remote) {
-		if (process.env.CLOUDFLARE_ENV)
-			throw new Error("Remote import requires the production Wrangler configuration");
-		const child = Bun.spawn(
-			[
-				"bun",
-				"x",
-				"wrangler",
-				"d1",
-				"execute",
-				"geekhub-db",
-				"--config",
-				"wrangler.jsonc",
-				"--remote",
-				"--file",
-				filename,
-				"--json",
-				"--yes",
-			],
-			{ stdout: "pipe", stderr: "pipe" },
-		);
+		if (process.env.CLOUDFLARE_ENV || process.env.CLOUDFLARE_MODE)
+			throw new Error("Remote import requires the production Cloudflare configuration");
+		const prodDbId = resolveWorkerConfig("production").env?.DB?.id;
+		if (!prodDbId) throw new Error("Missing production D1 database ID in cloudflare.config.ts");
+		const child = Bun.spawn(["bun", "x", "cf", "d1", "raw", prodDbId, "--sql", sql, "-q"], {
+			env: { ...process.env, CI: "1" },
+			stdout: "pipe",
+			stderr: "pipe",
+		});
 		const [out, error, code] = await Promise.all([
 			new Response(child.stdout).text(),
 			new Response(child.stderr).text(),
 			child.exited,
 		]);
 		if (code) throw new Error(error || out);
-		// Wrangler's remote file importer writes upload progress even with --json.
 		result = { exitCode: code, output: out };
 	} else {
-		mkdirSync(".wrangler/state", { recursive: true });
-		result = await executeLocalSql(".wrangler/state", sql);
+		mkdirSync(".cloudflare/state", { recursive: true });
+		result = await executeLocalSql(".cloudflare/state", sql);
 	}
 	writeFileSync(resolve(folder, "result.json"), JSON.stringify(result, null, 2));
 	console.log(`Imported successfully. Manifest: ${folder}/manifest.json`);

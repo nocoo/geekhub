@@ -5,11 +5,12 @@
 	"type": "module",
 	"packageManager": "bun@1.4.0",
 	"scripts": {
-		"dev": "CLOUDFLARE_ENV=local vite --host 127.0.0.1",
-		"build": "vite build",
+		"dev": "cf dev --mode local -- --host 127.0.0.1",
+		"build": "cf build",
 		"preview": "vite preview --host 127.0.0.1",
 		"deploy": "bun scripts/deploy.ts",
-		"cf-typegen": "wrangler types --env local --strict-vars=false",
+		"deploy:check": "cf deploy --prebuilt --dry-run",
+		"cf-typegen": "cf workers types --mode local",
 		"typecheck": "bun run cf-typegen && tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tsconfig.worker.json && tsc --noEmit -p tsconfig.tools.json && tsc --noEmit -p tsconfig.test.json",
 		"lint": "biome check --error-on-warnings .",
 		"lint:fix": "biome check --write .",
@@ -19,7 +20,7 @@
 		"test:l3": "bun scripts/run-tests.ts l3",
 		"gate:security": "bun scripts/security.ts",
 		"quality": "bun run typecheck && bun run lint && bun run test:coverage && bun run build && bun run test:l2 && bun run test:l3 && bun run gate:security",
-		"db:migrate": "wrangler d1 migrations apply geekhub-local --config wrangler.jsonc --local --env local --persist-to .wrangler/state",
+		"db:migrate": "cf d1 migrations apply 00000000-0000-4000-8000-000000000001 --local --mode local --persist-to .cloudflare/state",
 		"db:seed": "bun scripts/seed.ts",
 		"db:import": "bun scripts/import-csv.ts",
 		"setup": "bun run db:migrate && bun run db:seed",
@@ -46,7 +47,7 @@
 	"devDependencies": {
 		"@axe-core/playwright": "4.14.1",
 		"@biomejs/biome": "2.6.10",
-		"@cloudflare/vite-plugin": "1.70.2",
+		"@cloudflare/vite-plugin": "2.0.0",
 		"@playwright/test": "1.65.2",
 		"@tailwindcss/vite": "4.3.5",
 		"@testing-library/react": "16.3.3",
@@ -58,13 +59,13 @@
 		"@types/turndown": "5.0.6",
 		"@vitejs/plugin-react": "6.3.1",
 		"@vitest/coverage-v8": "5.1.2",
+		"cf": "1.0.0",
 		"husky": "9.1.7",
 		"jsdom": "31.0.1",
 		"tailwindcss": "4.3.5",
 		"typescript": "7.0.2",
 		"vite": "8.4.1",
-		"vitest": "5.1.2",
-		"wrangler": "4.171.0"
+		"vitest": "5.1.2"
 	},
 	"trustedDependencies": [
 		"@biomejs/biome",
@@ -81,7 +82,6 @@
 			"undici": "8.12.2"
 		},
 		"undici": "7.30.1",
-		"wrangler": "4.171.0",
 		"ws": "^8.23.0"
 	}
 }

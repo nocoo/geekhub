@@ -5,7 +5,8 @@ Docs: [README](README.md) · [Arch](docs/01-architecture.md) · [Import](docs/04
 
 ## Commands & Pitfalls
 
-- Dev: `bun run setup` (migrate + empty seed, keeps imports); `bun run dev` -> `geekhub.dev.hexly.ai` (`:7005`); secrets in `.dev.vars.local`.
+- Dev: `bun run setup` (D1 UUID local migrate + empty seed, keeps imports); `bun run dev` (`cf dev --mode local`) -> `geekhub.dev.hexly.ai` (`:7005`); secrets in `.dev.vars.local`.
+- Cloudflare CLI (`cf@1.0.0`, config in `cloudflare.config.ts`): `bun run cf-typegen` (`cf workers types --mode local` -> `.cloudflare/types/index.d.ts`), `bun run build` (`cf build` -> `.cloudflare/output`), `bun run deploy:check` (`cf deploy --prebuilt --dry-run`), D1 migrations via `cf d1 migrations apply <UUID>`.
 - Tests: no prod keys; `test:l2` = CI `L3` (`:17005`), `test:l3` = CI `L4` (`:27005`); `gate:security` needs `gitleaks`/`osv-scanner`.
 - CSV: `bun run db:import <dir> --check|--local|--remote` (Python 3; `--remote` needs authz); preserve source IDs & ownership.
 
@@ -18,7 +19,7 @@ Docs: [README](README.md) · [Arch](docs/01-architecture.md) · [Import](docs/04
 - Parameterize SQL, sanitize HTML, validate outbound URLs/redirects; feed work uses Queues only (no Cron/floating promises/Worker FS).
 - Fetch logs live only in `FeedLogCache` DO (500 cap); never add `@cloudflare/workers-types` (`cf-typegen` owns types).
 - Use `@nocoo/basalt` (`system1-design-basalt`) & `@nocoo/next-ai` (`/server`); keep MVVM, green identity, scroll anchor.
-- CD (`pipeline.yml`) deploys `b1-dist` + D1 migrations on `main`; `bun run deploy`, remote migrations, `db:import --remote` need authz.
+- CD (`pipeline.yml`) deploys `.cloudflare/output` (`cf-output-<sha>`) + D1 UUID migrations (`c502f821-0242-46c5-8bdf-f73dc7ad1ee7`) on `main`; `bun run deploy`, remote migrations, `db:import --remote` need authz.
 
 ## Quality Exceptions
 
@@ -31,6 +32,6 @@ Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.y
 
 | Lane | Endpoint / State | Boundary |
 | --- | --- | --- |
-| Dev | `geekhub.dev.hexly.ai` (`:7005`), `.wrangler/state/` | Local data; never deploy |
-| Tests | L3 `:17005`, L4 `:27005`, `.wrangler/tests/{l2,l3}-*` | Per-run SQLite, stripped CF creds, `_test_marker` |
+| Dev | `geekhub.dev.hexly.ai` (`:7005`), `.cloudflare/state/` | Local data (`local` mode); never deploy |
+| Tests | L3 `:17005`, L4 `:27005`, `.cloudflare/tests/{l2,l3}-*` | Per-run SQLite (`test` mode), stripped CF creds, `_test_marker` |
 | Prod | `geekhub.hexly.ai` (D1, Queue, Access, `AI_ENCRYPTION_KEY`) | Encrypted AI keys; read-only unless authz |

@@ -54,7 +54,7 @@ bun run lint
 bun run build
 ```
 
-打开 https://geekhub.dev.hexly.ai，通过 Caddy 代理到 `127.0.0.1:7005`。`setup` 创建本地 SQLite 和加密密钥，仅在没有订阅时加入示例数据，保留已有导入内容。Wrangler / Miniflare 模拟 Worker、D1 和 Queues，开发数据位于 `.wrangler/state/`。本地身份与模拟 AI 仅对本地环境和回环请求启用，真实订阅仍可抓取公开网站。
+打开 https://geekhub.dev.hexly.ai，通过 Caddy 代理到 `127.0.0.1:7005`。`setup` 创建本地 SQLite 和加密密钥，仅在没有订阅时加入示例数据，保留已有导入内容。Cloudflare CLI (`cf`) / Miniflare 模拟 Worker、D1 和 Queues，开发数据位于 `.cloudflare/state/`。本地身份与模拟 AI 仅对本地环境和回环请求启用，真实订阅仍可抓取公开网站。
 
 `src/web/` 管界面，`src/worker/` 管 API、认证、抓取与 AI，`src/shared/` 放浏览器安全契约，`migrations/` 管 D1 schema。`docs/archieve/` 是历史文档，不代表当前系统。生产配置和迁移见 [部署说明](docs/05-deployment.md)。
 

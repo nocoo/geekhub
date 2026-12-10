@@ -14,12 +14,9 @@ export default defineConfig({
 		tailwindcss(),
 		cloudflare({
 			viteEnvironment: { name: "worker" },
-			persistState: { path: testState ?? ".wrangler/state" },
+			persistState: { path: testState ?? ".cloudflare/state" },
 			remoteBindings: false,
 			inspectorPort: false,
-			config: testState
-				? (config) => ({ vars: { ...config.vars, RESOURCE_ENV: "test" } })
-				: undefined,
 		}),
 	],
 	server: {
@@ -29,6 +26,7 @@ export default defineConfig({
 		allowedHosts: ["geekhub.dev.hexly.ai"],
 		watch: {
 			ignored: [
+				"**/.cloudflare/**",
 				"**/.wrangler/**",
 				"**/coverage/**",
 				"**/test-results/**",

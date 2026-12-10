@@ -165,6 +165,10 @@ export function makeEnv(): Env & { DB: TestDatabase } {
 			sendBatch: vi.fn<Queue["sendBatch"]>(),
 			metrics: vi.fn<Queue["metrics"]>(),
 		},
+		ASSETS: {
+			fetch: vi.fn(),
+			connect: vi.fn(),
+		} as unknown as Fetcher,
 		ENVIRONMENT: "local",
 		RESOURCE_ENV: "local",
 		LOCAL_USER_EMAIL: "",
