@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.5.5 — 2026-12-19
+
+- Bump `base-ci` pin to `v2026.27` and Node.js to `26.15.1` (CVE-2026-143945).
+
+
 ## v1.5.4 — 2026-11-20
 
 - Upgrade `@nocoo/basalt` to `^3.5.1` and remove direct `lucide-react` dependency (rewrite icon imports to `@nocoo/basalt/icons`).
