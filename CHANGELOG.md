@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.5.6 — 2026-12-19
+
+- Migrate toolchain and tests to Bun 1.5 (`bun check`, `bun lint`, `bun fmt`, `bun test` via `bunfig.toml` and `tests/unit/preload.ts`), removing Biome, Vitest, Husky, and standalone TypeScript dependencies.
+- Move Git hooks from `.husky/` to `.githooks/` (`pre-commit` with staged format/lint/gitleaks plus snapshot typecheck and coverage; `pre-push` running `scripts/hooks.ts push`).
+- Bump `base-ci` pin to `v2026.28` and update `pipeline.yml` / `quality-slots.yml` to Bun `1.5.0`.
+
+
 ## v1.5.5 — 2026-12-19
 
 - Bump `base-ci` pin to `v2026.27` and Node.js to `26.15.1` (CVE-2026-143945).
