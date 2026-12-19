@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "bun:test";
 import type { FeedDiagnostic } from "../../src/shared/contracts";
 import {
 	moveBefore,
@@ -8,9 +8,12 @@ import {
 	useDirectoryViewModel,
 	usePanelViewModel,
 } from "../../src/web/lib/panels-view-model";
-import { deferred, queryHarness, transport } from "./view-model-support";
+import { deferred, queryHarness, resetQueryHarnesses, transport } from "./view-model-support";
 
-afterEach(cleanup);
+afterEach(async () => {
+	cleanup();
+	await resetQueryHarnesses();
+});
 
 test("reordering preserves the complete set and handles moves to the end and invalid drags", () => {
 	const ids = ["a", "b", "c"];

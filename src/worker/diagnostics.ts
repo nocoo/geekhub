@@ -48,13 +48,15 @@ export async function enqueueDiagnostic(
 ): Promise<FeedDiagnostic | null> {
 	const runId = crypto.randomUUID();
 	const now = new Date().toISOString();
-	const claimed = await env.DB.prepare(`INSERT INTO feed_diagnostics
+	const claimed = await env.DB.prepare(
+		`INSERT INTO feed_diagnostics
     (feed_id, run_id, feed_url, site_url, status, requested_at) VALUES (?, ?, ?, ?, 'queued', ?)
     ON CONFLICT(feed_id) DO UPDATE SET run_id = excluded.run_id, feed_url = excluded.feed_url,
       site_url = excluded.site_url, status = 'queued', requested_at = excluded.requested_at,
       finished_at = NULL, error = NULL, report = NULL
     WHERE feed_diagnostics.status NOT IN ('queued', 'running') OR feed_diagnostics.requested_at < ?
-    RETURNING run_id`)
+    RETURNING run_id`,
+	)
 		.bind(
 			feed.id,
 			runId,
@@ -272,8 +274,10 @@ export async function diagnoseFeed(
 }
 
 export async function runDiagnostic(env: Env, job: DiagnosticJob): Promise<void> {
-	const row = await env.DB.prepare(`UPDATE feed_diagnostics SET status = 'running'
-    WHERE feed_id = ? AND run_id = ? AND status = 'queued' RETURNING *`)
+	const row = await env.DB.prepare(
+		`UPDATE feed_diagnostics SET status = 'running'
+    WHERE feed_id = ? AND run_id = ? AND status = 'queued' RETURNING *`,
+	)
 		.bind(job.feedId, job.runId)
 		.first<DiagnosticRow>();
 	if (!row) return;

@@ -1,5 +1,5 @@
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { beforeAll, describe, expect, test, vi } from "vitest";
+import { beforeAll, describe, expect, test, vi } from "bun:test";
 import { assertTestDatabase, localRequest, verifyAccess } from "../../src/worker/auth";
 import { app } from "../../src/worker/index";
 import { makeEnv } from "./support";

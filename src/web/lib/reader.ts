@@ -121,15 +121,7 @@ export function feedRevision(feeds: Feed[], filter: ReaderFilter): string {
 }
 
 export type ReaderShortcut =
-	| "next"
-	| "previous"
-	| "search"
-	| "back"
-	| "read"
-	| "star"
-	| "later"
-	| "original"
-	| "refresh";
+	"next" | "previous" | "search" | "back" | "read" | "star" | "later" | "original" | "refresh";
 export function readerShortcut(event: KeyboardEvent, blocked: boolean): ReaderShortcut | null {
 	if (
 		blocked ||

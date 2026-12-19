@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
 import type { FeedJob } from "../../src/shared/contracts";
 import { enqueueFeed, refreshFeed } from "../../src/worker/feeds";
 import worker from "../../src/worker/index";

@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import { expect, vi } from "vitest";
+import { expect, vi } from "bun:test";
 import type { FeedJob } from "../../src/shared/contracts";
 import { enqueueFeed } from "../../src/worker/feeds";
 import { app } from "../../src/worker/index";

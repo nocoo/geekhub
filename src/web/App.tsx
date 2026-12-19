@@ -344,9 +344,7 @@ function ReaderApp({ session }: { session: Session }) {
 			if (command === "original") window.open(detail.data.url, "_blank", "noopener,noreferrer");
 			else if (!vm.statusBusy) {
 				const field = { read: "is_read", star: "is_starred", later: "is_later" }[command] as
-					| "is_read"
-					| "is_starred"
-					| "is_later";
+					"is_read" | "is_starred" | "is_later";
 				articleWrite.mutate({ id: selected, body: { [field]: !detail.data[field] } });
 			}
 		}

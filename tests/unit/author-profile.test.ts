@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { expect, test, vi } from "vitest";
+import { expect, test, vi } from "bun:test";
 import { withAuthorProfile } from "../../src/worker/lib/author-profile";
 
 const user = { id: "access-reader", email: " Reader@Example.com ", name: "Access Reader" };

@@ -13,5 +13,12 @@
 		"resolveJsonModule": true,
 		"allowImportingTsExtensions": true,
 		"noEmit": true
-	}
+	},
+	"files": [],
+	"references": [
+		{ "path": "./tsconfig.web.json" },
+		{ "path": "./tsconfig.worker.json" },
+		{ "path": "./tsconfig.tools.json" },
+		{ "path": "./tsconfig.test.json" }
+	]
 }

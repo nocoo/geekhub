@@ -115,7 +115,11 @@ export async function complete(
 	prompt: string,
 	maxOutputTokens = 4096,
 ): Promise<string> {
-	const model = createAiModel(config, { fetch: aiFetch, openaiApi: "chat" });
+	const transport = Object.assign(
+		(input: RequestInfo | URL, init?: RequestInit) => aiFetch(input, init),
+		{ preconnect: () => {} },
+	);
+	const model = createAiModel(config, { fetch: transport, openaiApi: "chat" });
 	try {
 		const result = await generateText({
 			model,

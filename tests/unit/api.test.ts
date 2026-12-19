@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
 import type {
 	ArticleDetail,
 	ArticlePage,
@@ -321,7 +321,7 @@ describe("reader API with SQLite SQL", () => {
 		expect(await request("GET", "/logs?feedId=f2")).toHaveLength(0);
 		await request("GET", "/logs");
 		await request("DELETE", "/logs");
-		expect(await request("GET", "/logs")).toEqual([]);
+		expect(await request<unknown[]>("GET", "/logs")).toEqual([]);
 		expect(await request("GET", "/directory")).toHaveLength(5);
 		expect(await dataStats(env)).toMatchObject({
 			articles: 0,

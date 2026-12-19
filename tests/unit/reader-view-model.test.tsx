@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { focusManager, onlineManager } from "@tanstack/react-query";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "bun:test";
 import {
 	type ArticleDetail,
 	type ArticlePage,
@@ -14,11 +14,13 @@ import {
 	feed,
 	queryHarness,
 	readerHarness,
+	resetQueryHarnesses,
 	transport,
 } from "./view-model-support";
 
-afterEach(() => {
+afterEach(async () => {
 	cleanup();
+	await resetQueryHarnesses();
 	history.replaceState(null, "", "/");
 	sessionStorage.clear();
 	focusManager.setFocused(undefined);

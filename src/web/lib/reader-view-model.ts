@@ -178,9 +178,10 @@ export function useReaderViewModel(notify: (message: string) => void) {
 	const restoringPages = Boolean(
 		pages.data && pages.data.pages.length < restorePages && pages.hasNextPage && !pages.isError,
 	);
+	const { isFetching: pagesFetching, fetchNextPage } = pages;
 	useEffect(() => {
-		if (restoringPages && !pages.isFetching) void pages.fetchNextPage();
-	}, [restoringPages, pages.isFetching, pages.fetchNextPage]);
+		if (restoringPages && !pagesFetching) void fetchNextPage();
+	}, [restoringPages, pagesFetching, fetchNextPage]);
 	useEffect(() => {
 		if (pages.data && !restoringPages)
 			saveReadingPosition(`list:${visit}`, { pages: pages.data.pages.length });
@@ -442,6 +443,7 @@ export function useReaderViewModel(notify: (message: string) => void) {
 		.map((article) => article.id)
 		.join("|");
 	const canTranslate = Boolean(ai.data?.hasApiKey || ai.data?.mock);
+	const { mutate: runAction } = action;
 	useEffect(() => {
 		const article = detail.data;
 		if (!article || article.id !== selected || actionBusy) return;
@@ -450,7 +452,7 @@ export function useReaderViewModel(notify: (message: string) => void) {
 		if (feed?.auto_fetch_content && !article.full_content_fetched) {
 			if (!automaticExtractions.current.has(article.id)) {
 				automaticExtractions.current.add(article.id);
-				action.mutate({ id: article.id, kind: "full", automatic: true });
+				runAction({ id: article.id, kind: "full", automatic: true });
 			}
 			return;
 		}
@@ -463,8 +465,8 @@ export function useReaderViewModel(notify: (message: string) => void) {
 		)
 			return;
 		automaticTranslations.current.set(article.id, article.content);
-		action.mutate({ id: article.id, kind: "translate", automatic: true });
-	}, [detail.data, selected, canTranslate, actionBusy, feeds.data, action.mutate]);
+		runAction({ id: article.id, kind: "translate", automatic: true });
+	}, [detail.data, selected, canTranslate, actionBusy, feeds.data, runAction]);
 	useEffect(() => {
 		if (!canTranslate || !translationKey) return;
 		let active = true;

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test } from "bun:test";
 import { readerImageUrl, readerMarkdown, readerUrl } from "../../src/web/lib/reader-markdown";
 import ReaderContent from "../../src/web/ReaderContent";
 

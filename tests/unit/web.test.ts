@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "bun:test";
 import type { Article, ArticleDetail, FetchLog } from "../../src/shared/contracts";
 import { ApiError, aiAdapter, api } from "../../src/web/lib/api";
 import {
@@ -9,6 +9,7 @@ import {
 	emptyReaderState,
 	feedRevision,
 	patchArticles,
+	type ReaderShortcut,
 	readerShortcut,
 	runningActivities,
 	sizeLabel,
@@ -70,7 +71,7 @@ test("snapshot revisions ignore status/read counts/order and respect the current
 });
 
 test("keyboard shortcuts support navigation and actions without hijacking typing, menus or browser shortcuts", () => {
-	const commands = {
+	const commands: Record<string, ReaderShortcut> = {
 		j: "next",
 		J: "next",
 		k: "previous",

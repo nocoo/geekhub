@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "bun:test";
 import {
 	readerPath,
 	readReaderNavigation,
@@ -17,11 +17,13 @@ import {
 	feed,
 	queryHarness,
 	readerHarness,
+	resetQueryHarnesses,
 	transport,
 } from "./view-model-support";
 
-afterEach(() => {
+afterEach(async () => {
 	cleanup();
+	await resetQueryHarnesses();
 	history.replaceState(null, "", "/");
 	sessionStorage.clear();
 	document.body.replaceChildren();

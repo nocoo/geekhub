@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createAiModel } from "@nocoo/next-ai/server";
 import { generateText } from "ai";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
 import {
 	aiCached,
 	aiConfig,
@@ -132,7 +132,7 @@ describe("public next-ai configuration and server credentials", () => {
 
 describe("AI generation through the shared next-ai SDK with an HTTP transport fixture", () => {
 	test("SDK transport is scoped per client and does not replace global fetch", async () => {
-		const globalFetch = vi.fn();
+		const globalFetch = Object.assign(vi.fn(), { preconnect: () => {} });
 		vi.stubGlobal("fetch", globalFetch);
 		const firstFetch = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
 			aiResponse("First"),
@@ -146,8 +146,12 @@ describe("AI generation through the shared next-ai SDK with an HTTP transport fi
 		];
 		await Promise.all(
 			configs.map(async ({ transport, key, expected }) => {
+				const clientFetch = Object.assign(transport, { preconnect: () => {} });
 				const result = await generateText({
-					model: createAiModel({ ...custom, apiKey: key }, { fetch: transport, openaiApi: "chat" }),
+					model: createAiModel(
+						{ ...custom, apiKey: key },
+						{ fetch: clientFetch, openaiApi: "chat" },
+					),
 					prompt: "Hello",
 					maxRetries: 0,
 				});

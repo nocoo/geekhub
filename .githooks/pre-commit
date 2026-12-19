@@ -1,5 +1,6 @@
-# L1 against the Git index snapshot.
+#!/bin/sh
 set -e
+
 command -v git >/dev/null 2>&1 || {
 	echo "pre-commit: git is required" >&2
 	exit 1
@@ -8,6 +9,14 @@ command -v bun >/dev/null 2>&1 || {
 	echo "pre-commit: bun is required" >&2
 	exit 1
 }
+command -v gitleaks >/dev/null 2>&1 || {
+	echo "pre-commit: gitleaks is required" >&2
+	exit 1
+}
+
+bun fmt --check --staged --no-script
+bun lint --staged --no-script --max-warnings=0
+gitleaks git --staged --no-banner --redact
 
 snapshot=
 cleanup() {
@@ -25,7 +34,7 @@ trap "exit 143" TERM
 trap "exit 129" HUP
 
 snapshot=$(mktemp -d "${TMPDIR:-/tmp}/geekhub-index-XXXXXX")
-git checkout-index --all --prefix="$snapshot/"
+git checkout-index --all --force --prefix="$snapshot/"
 repo=$(git rev-parse --show-toplevel)
 
 if [ ! -d "$repo/node_modules" ]; then
@@ -47,7 +56,7 @@ for entry in "$repo/node_modules"/*; do
 	ln -s "$entry" "$snapshot/node_modules/${entry##*/}"
 done
 ln -s "$repo/node_modules/.bin" "$snapshot/node_modules/.bin"
-mkdir -p "$snapshot/node_modules/.vite" "$snapshot/node_modules/.vitest" "$snapshot/.cache"
+mkdir -p "$snapshot/node_modules/.vite" "$snapshot/.cache"
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
 unset GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 export XDG_CACHE_HOME="$snapshot/.cache"
@@ -55,20 +64,12 @@ export XDG_STATE_HOME="$snapshot/.cache"
 PATH="$snapshot/node_modules/.bin:$PATH"
 cd "$snapshot"
 
-if ! grep -Fq -- '--coverage' package.json; then
-	echo "pre-commit: test:coverage must run vitest with --coverage" >&2
-	exit 1
-fi
-
 failed=0
 bun run typecheck &
 pid_tc=$!
-bun run lint &
-pid_lint=$!
 bun run test:coverage &
 pid_cov=$!
 wait "$pid_tc" || failed=1
-wait "$pid_lint" || failed=1
 wait "$pid_cov" || failed=1
 if [ "$failed" -ne 0 ]; then
 	exit 1

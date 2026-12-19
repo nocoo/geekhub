@@ -7,6 +7,7 @@ Docs: [README](README.md) · [Arch](docs/01-architecture.md) · [Import](docs/04
 
 - Dev: `bun run setup` (D1 UUID local migrate + empty seed, keeps imports); `bun run dev` (`cf dev --mode local`) -> `geekhub.dev.hexly.ai` (`:7005`); secrets in `.dev.vars.local`.
 - Cloudflare CLI (`cf@1.0.0`, config in `cloudflare.config.ts`): `bun run cf-typegen` (`cf workers types --mode local` -> `.cloudflare/types/index.d.ts`), `bun run build` (`cf build` -> `.cloudflare/output`), `bun run deploy:check` (`cf deploy --prebuilt --dry-run`), D1 migrations via `cf d1 migrations apply <UUID>`.
+- Quality: `bun run check` (`bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun run typecheck`), `bun run format:write`, `bun run lint:fix`, `bun run test:coverage` (`bun test`, `bunfig.toml` + `tests/unit/preload.ts`).
 - Tests: no prod keys; `test:l2` = CI `L3` (`:17005`), `test:l3` = CI `L4` (`:27005`); `gate:security` needs `gitleaks`/`osv-scanner`.
 - CSV: `bun run db:import <dir> --check|--local|--remote` (Python 3; `--remote` needs authz); preserve source IDs & ownership.
 
@@ -25,8 +26,10 @@ Docs: [README](README.md) · [Arch](docs/01-architecture.md) · [Import](docs/04
 
 Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml)).
 
-- `L2 Runtime`: `N/A` (via `L3`/`L4`); `L1` gates v8 >= 90/85% on `src/{shared,worker,web/lib}/**`.
-- Hooks: `pre-commit` runs `S1`/`S2`/`L1` (`G1` `planned`); `pre-push` runs `test:l2`+`gate:security` (`B1`/`L4`+ref scope `planned`).
+- `L2 Runtime`: `N/A` (via `L3`/`L4`); `L1` enforces aggregate Bun LCOV lines/functions >= 90% and zero unimported files on `src/{shared,worker,web/lib}/**/*.ts` via `base-ci` `bun-test` (`lcov_gate.ts`).
+- Bun 1.5 gaps: `bun test --coverage` emits no `BRF`/`BRH` branch records (branch gate N/A; `/* v8 ignore */` ignored), and `test.only` exits `0` unless blocked by `bun lint` (`bun:test/no-focused-tests`). `bun lint`/`bun fmt` lack Biome `css/*`, `html/*`, `performance/noDelete`, and `security/noSecrets` (covered by G1 `gitleaks`).
+- `S1: Types` runs `actions/setup-node` before `bun-check` because `cf workers types` requires Node >= 22.18.0 (`cloudflare.config.ts` loading is unsupported on Bun).
+- Hooks (`.githooks/`, `core.hooksPath .githooks`): `pre-commit` runs staged `bun fmt --check`, `bun lint`, `gitleaks`, and index-snapshot `typecheck` + `test:coverage`; `pre-push` runs `scripts/hooks.ts push` (`test:l2` + `gate:security`; `B1`/`L4`+ref scope `planned`).
 
 ## Resources & Isolation
 

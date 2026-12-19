@@ -309,13 +309,14 @@ app.get("/api/articles", async (c) => {
 		where.push("(a.published_at < ? OR (a.published_at = ? AND a.id < ?))");
 		params.push(cursor.date, cursor.date, cursor.id);
 	}
-	const rows =
-		await c.env.DB.prepare(`SELECT a.id, a.feed_id, f.title AS feed_title, f.site_url, f.auto_translate,
+	const rows = await c.env.DB.prepare(
+		`SELECT a.id, a.feed_id, f.title AS feed_title, f.site_url, f.auto_translate,
     a.title, a.url, a.author, a.published_at, a.description, a.image_url, a.is_read, a.is_starred, a.is_later,
     a.translated_title, a.translated_description FROM articles a JOIN feeds f ON a.feed_id = f.id
-    WHERE ${where.join(" AND ")} ORDER BY a.published_at DESC, a.id DESC LIMIT ?`)
-			.bind(...params, input.limit + 1)
-			.all<Article>();
+    WHERE ${where.join(" AND ")} ORDER BY a.published_at DESC, a.id DESC LIMIT ?`,
+	)
+		.bind(...params, input.limit + 1)
+		.all<Article>();
 	const articles = rows.results.slice(0, input.limit);
 	const last = articles.at(-1);
 	return c.json({
@@ -448,11 +449,12 @@ app.post("/api/cleanup", async (c) => {
 	const input = cleanupInput.parse(await c.req.json());
 	const params = [new Date(Date.now() - input.days * 86400_000).toISOString()];
 	if (input.feedId) params.push(input.feedId);
-	const result =
-		await c.env.DB.prepare(`DELETE FROM articles WHERE published_at < ? AND is_starred = 0 AND is_later = 0 ${input.onlyRead ? "AND is_read = 1" : ""}
-    AND feed_id IN (SELECT id FROM feeds ${input.feedId ? "WHERE id = ?" : ""})`)
-			.bind(...params)
-			.run();
+	const result = await c.env.DB.prepare(
+		`DELETE FROM articles WHERE published_at < ? AND is_starred = 0 AND is_later = 0 ${input.onlyRead ? "AND is_read = 1" : ""}
+    AND feed_id IN (SELECT id FROM feeds ${input.feedId ? "WHERE id = ?" : ""})`,
+	)
+		.bind(...params)
+		.run();
 	return c.json({ deleted: result.meta.changes });
 });
 app.get("/api/logs", async (c) => {

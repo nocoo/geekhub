@@ -6,14 +6,7 @@ import { assessDiagnostic } from "./diagnostic-score";
 import type { SavedChange } from "./reader-view-model";
 
 export type Panel =
-	| "add"
-	| "discover"
-	| "settings"
-	| "logs"
-	| "diagnose"
-	| "edit-feed"
-	| "delete-feed"
-	| null;
+	"add" | "discover" | "settings" | "logs" | "diagnose" | "edit-feed" | "delete-feed" | null;
 export type Save = (
 	path: string,
 	method: string,

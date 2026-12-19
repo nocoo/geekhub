@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
 import type { DiagnosticJob, FeedDiagnostic, QueueJob } from "../../src/shared/contracts";
 import { getFeed } from "../../src/worker/data";
 import {
@@ -24,8 +24,10 @@ test("cleanup discards obsolete diagnostic snapshots but retains current reports
 		[{ feed: { contentEntries: 0 }, candidates: [{ inspection: {} }] }, true],
 		[{ feed: { contentEntries: 0 }, candidates: [{ inspection: { contentEntries: 0 } }] }, false],
 	] as const) {
-		await env.DB.prepare(`INSERT OR REPLACE INTO feed_diagnostics(feed_id,run_id,feed_url,status,requested_at,report)
-			VALUES ('f1','run','https://example.com/feed','success','2026-10-01',?)`)
+		await env.DB.prepare(
+			`INSERT OR REPLACE INTO feed_diagnostics(feed_id,run_id,feed_url,status,requested_at,report)
+			VALUES ('f1','run','https://example.com/feed','success','2026-10-01',?)`,
+		)
 			.bind(report === null ? null : JSON.stringify(report))
 			.run();
 		await env.DB.exec(readFileSync("migrations/0008_drop_obsolete_diagnostic_reports.sql", "utf8"));

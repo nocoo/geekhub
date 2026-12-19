@@ -1,5 +1,5 @@
 import { HTTPException } from "hono/http-exception";
-import { expect, test, vi } from "vitest";
+import { expect, test, vi } from "bun:test";
 import type { FetchLog } from "../../src/shared/contracts";
 import { fetchLog, refreshFeed } from "../../src/worker/feeds";
 import { FeedLogCache, feedLogs, withActivity } from "../../src/worker/logs";
@@ -27,11 +27,11 @@ test("the shared cache bounds history, filters before limiting and never reads o
 	expect(await request("GET", "/logs?feedId=f1&level=error&limit=1")).toMatchObject([
 		{ message: "Entry 503", level: "error", feed_id: "f1" },
 	]);
-	expect(await request("GET", "/logs?level=info")).toEqual([]);
+	expect(await request<FetchLog[]>("GET", "/logs?level=info")).toEqual([]);
 	for (const query of ["limit=0", "limit=501", "limit=1.5", "limit=no", "level=invalid"])
 		await request("GET", `/logs?${query}`, undefined, 400);
 	await request("DELETE", "/logs");
-	expect(await request("GET", "/logs")).toEqual([]);
+	expect(await request<FetchLog[]>("GET", "/logs")).toEqual([]);
 	await fetchLog(env, { id: "f1", title: "Feed" }, "info", "After clear");
 	expect((await feedLogs(env).list())[0]?.id).toBeGreaterThan(logs[0]?.id ?? 0);
 	expect(sql).not.toHaveBeenCalled();
@@ -121,7 +121,7 @@ test("activities correlate start and completion, filter by kind, and keep failur
 		message: "自动翻译全文 · 已完成",
 	});
 	expect(done?.duration_ms).toBeGreaterThanOrEqual(0);
-	expect(await request("GET", "/logs?category=feed")).toEqual([]);
+	expect(await request<FetchLog[]>("GET", "/logs?category=feed")).toEqual([]);
 	await request("GET", "/logs?category=unknown", undefined, 400);
 	await expect(
 		withActivity(env, context, async () => {

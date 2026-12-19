@@ -1,0 +1,3 @@
+#!/bin/sh
+set -e
+exec bun scripts/hooks.ts push

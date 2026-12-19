@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
 import { decodeCursor, encodeCursor, publicUrl, resolveFeedUrl } from "../../src/shared/validation";
 import { seal, unseal } from "../../src/worker/lib/crypto";
 import { errorMessage } from "../../src/worker/lib/errors";

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import type { PropsWithChildren } from "react";
-import { expect, vi } from "vitest";
+import { expect, vi } from "bun:test";
 import { type ArticleDetail, defaultPreferences, type Feed } from "../../src/shared/contracts";
 import { useReaderViewModel } from "../../src/web/lib/reader-view-model";
 
@@ -115,6 +115,8 @@ export function transport() {
 	};
 }
 
+const activeClients = new Set<QueryClient>();
+
 export function queryHarness() {
 	const client = new QueryClient({
 		defaultOptions: {
@@ -122,10 +124,20 @@ export function queryHarness() {
 			mutations: { retry: false, gcTime: 0 },
 		},
 	});
+	activeClients.add(client);
 	const wrapper = ({ children }: PropsWithChildren) => (
 		<QueryClientProvider client={client}>{children}</QueryClientProvider>
 	);
 	return { client, wrapper };
+}
+
+export async function resetQueryHarnesses() {
+	const clients = [...activeClients];
+	activeClients.clear();
+	await Promise.all(clients.map((client) => client.cancelQueries()));
+	for (const client of clients) client.clear();
+	// Drain TanStack Query's macrotask notifyManager queue before Bun tears down jsdom.
+	await new Promise<void>((resolve) => setTimeout(resolve, 0));
 }
 
 export async function readerHarness() {

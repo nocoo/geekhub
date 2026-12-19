@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { expect, test, vi } from "vitest";
+import { expect, test, vi } from "bun:test";
 import type { Category, Feed } from "../../src/shared/contracts";
 import { client, makeEnv } from "./support";
 

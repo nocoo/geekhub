@@ -38,11 +38,12 @@ export async function fetchLog(
 export async function enqueueFeed(env: Env, feedId: string): Promise<boolean> {
 	const now = new Date().toISOString();
 	const token = crypto.randomUUID();
-	const claimed =
-		await env.DB.prepare(`UPDATE feeds SET status = 'queued', lease_until = ?, last_error = NULL, refresh_token = ?, fetch_revision = fetch_revision + 1
-    WHERE id = ? AND (lease_until IS NULL OR lease_until < ?) RETURNING id`)
-			.bind(new Date(Date.now() + 5 * 60_000).toISOString(), token, feedId, now)
-			.first();
+	const claimed = await env.DB.prepare(
+		`UPDATE feeds SET status = 'queued', lease_until = ?, last_error = NULL, refresh_token = ?, fetch_revision = fetch_revision + 1
+    WHERE id = ? AND (lease_until IS NULL OR lease_until < ?) RETURNING id`,
+	)
+		.bind(new Date(Date.now() + 5 * 60_000).toISOString(), token, feedId, now)
+		.first();
 	if (!claimed) return false;
 	try {
 		await env.FEED_QUEUE.send({ feedId, token });
@@ -60,18 +61,19 @@ export async function enqueueFeed(env: Env, feedId: string): Promise<boolean> {
 export async function refreshFeed(env: Env, job: FeedJob): Promise<void> {
 	if (!job.token) return;
 	const started = Date.now();
-	const feed =
-		await env.DB.prepare(`UPDATE feeds SET status = 'fetching', lease_until = ?, fetch_revision = fetch_revision + 1
+	const feed = await env.DB.prepare(
+		`UPDATE feeds SET status = 'fetching', lease_until = ?, fetch_revision = fetch_revision + 1
     WHERE id = ? AND (status != 'fetching' OR lease_until < ?)
 		AND refresh_token = ?
-    RETURNING *`)
-			.bind(
-				new Date(started + 90_000).toISOString(),
-				job.feedId,
-				new Date(started).toISOString(),
-				job.token,
-			)
-			.first<FeedRow>();
+    RETURNING *`,
+	)
+		.bind(
+			new Date(started + 90_000).toISOString(),
+			job.feedId,
+			new Date(started).toISOString(),
+			job.token,
+		)
+		.first<FeedRow>();
 	if (!feed) return;
 	try {
 		await fetchLog(env, feed, "info", "正在读取订阅源…");
@@ -102,10 +104,12 @@ export async function refreshFeed(env: Env, job: FeedJob): Promise<void> {
 						const id = Array.from(new Uint8Array(hash), (b) =>
 							b.toString(16).padStart(2, "0"),
 						).join("");
-						return env.DB.prepare(`INSERT OR IGNORE INTO articles
+						return env.DB.prepare(
+							`INSERT OR IGNORE INTO articles
             (id, feed_id, source_id, title, url, author, published_at, content, description, image_url)
             SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-            WHERE EXISTS (SELECT 1 FROM feeds WHERE id = ? AND fetch_revision = ?)`).bind(
+            WHERE EXISTS (SELECT 1 FROM feeds WHERE id = ? AND fetch_revision = ?)`,
+						).bind(
 							id,
 							feed.id,
 							article.sourceId,
@@ -140,11 +144,12 @@ export async function refreshFeed(env: Env, job: FeedJob): Promise<void> {
 				.run();
 		}
 		const now = new Date().toISOString();
-		const completed =
-			await env.DB.prepare(`UPDATE feeds SET status = 'success', lease_until = NULL, refresh_token = NULL, last_error = NULL,
-		  last_fetched_at = ? WHERE id = ? AND fetch_revision = ?`)
-				.bind(now, feed.id, feed.fetch_revision)
-				.run();
+		const completed = await env.DB.prepare(
+			`UPDATE feeds SET status = 'success', lease_until = NULL, refresh_token = NULL, last_error = NULL,
+		  last_fetched_at = ? WHERE id = ? AND fetch_revision = ?`,
+		)
+			.bind(now, feed.id, feed.fetch_revision)
+			.run();
 		if (!completed.meta.changes) return;
 		await fetchLog(
 			env,
