@@ -19,7 +19,6 @@ import {
 	SidebarDrawer,
 	SidebarFooter,
 	SidebarHeader,
-	SidebarIconItem,
 	SidebarItem,
 	SidebarNav,
 	SidebarPartition,
@@ -27,9 +26,6 @@ import {
 	SidebarSearch,
 	SidebarToggle,
 	SidebarUser,
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
 	toast,
 } from "@nocoo/basalt";
 import { AppHeader, AppHeaderMenuButton } from "@nocoo/basalt/components/app-header";
@@ -354,7 +350,6 @@ function ReaderApp({ session }: { session: Session }) {
 		return () => window.removeEventListener("keydown", onKey);
 	}, []);
 
-	const SidebarViewItem = collapsed ? SidebarIconItem : SidebarItem;
 	const avatar = (
 		<Avatar>
 			<AvatarImage
@@ -430,25 +425,16 @@ function ReaderApp({ session }: { session: Session }) {
 						},
 					] as const
 				).map((item) => (
-					<Tooltip key={item.view}>
-						<TooltipTrigger asChild>
-							<SidebarViewItem
-								className={`sidebar-view-link ${collapsed ? "self-center" : ""}`}
-								aria-label={item.label}
-								active={filter.view === item.view && !filter.feedId && !filter.categoryId}
-								onClick={() => choose({ view: item.view, search: "" })}
-							>
-								<item.icon size={17} className={`icon-${item.tone}`} aria-hidden="true" />
-								{!collapsed && (
-									<>
-										<span>{item.label}</span>
-										<span className="nav-count">{item.count ?? "—"}</span>
-									</>
-								)}
-							</SidebarViewItem>
-						</TooltipTrigger>
-						{collapsed && <TooltipContent side="right">{item.label}</TooltipContent>}
-					</Tooltip>
+					<SidebarItem
+						key={item.view}
+						className={`sidebar-view-link ${collapsed ? "self-center" : ""}`}
+						aria-label={item.label}
+						active={filter.view === item.view && !filter.feedId && !filter.categoryId}
+						onClick={() => choose({ view: item.view, search: "" })}
+						icon={<item.icon size={17} className={`icon-${item.tone}`} aria-hidden="true" />}
+						label={item.label}
+						count={item.count ?? "—"}
+					/>
 				))}
 
 				{!collapsed && (
@@ -489,24 +475,14 @@ function ReaderApp({ session }: { session: Session }) {
 						{feeds.isError && <p className="inline-error">{feeds.error.message}</p>}
 					</>
 				)}
-				<Tooltip>
-					<TooltipTrigger asChild>
-						<SidebarViewItem
-							className={`sidebar-view-link discover-nav ${collapsed ? "self-center" : "mx-3 w-auto"}`}
-							aria-label="发现好内容"
-							onClick={() => setPanel("discover")}
-						>
-							<Compass size={17} className="icon-discover" aria-hidden="true" />
-							{!collapsed && (
-								<>
-									<span>发现好内容</span>
-									<ChevronRight size={14} className="ml-auto" />
-								</>
-							)}
-						</SidebarViewItem>
-					</TooltipTrigger>
-					{collapsed && <TooltipContent side="right">发现好内容</TooltipContent>}
-				</Tooltip>
+				<SidebarItem
+					className={`sidebar-view-link discover-nav ${collapsed ? "self-center" : "mx-3 w-auto"}`}
+					aria-label="发现好内容"
+					onClick={() => setPanel("discover")}
+					icon={<Compass size={17} className="icon-discover" aria-hidden="true" />}
+					label="发现好内容"
+					badge={<ChevronRight size={14} aria-hidden="true" />}
+				/>
 			</SidebarNav>
 			<SidebarFooter>
 				<SidebarUser

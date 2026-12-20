@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.5.7 — 2026-12-20
+
+- Upgrade `@nocoo/basalt` to `^3.7.0`.
+- Adopt structured auto-collapsing `<SidebarItem>` in `src/web/App.tsx` (removing manual `SidebarIconItem` and `Tooltip` wrappers).
+
 ## v1.5.6 — 2026-12-19
 
 - Migrate toolchain and tests to Bun 1.5 (`bun check`, `bun lint`, `bun fmt`, `bun test` via `bunfig.toml` and `tests/unit/preload.ts`), removing Biome, Vitest, Husky, and standalone TypeScript dependencies.
