@@ -29,7 +29,7 @@
 		"setup": "bun run db:migrate && bun run db:seed"
 	},
 	"dependencies": {
-		"@nocoo/basalt": "^3.7.0",
+		"@nocoo/basalt": "^3.8.0",
 		"@nocoo/next-ai": "0.4.0",
 		"@tanstack/react-query": "5.108.9",
 		"ai": "7.1.15",
