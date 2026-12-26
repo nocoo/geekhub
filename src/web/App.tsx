@@ -18,6 +18,7 @@ import {
 	SidebarBrand,
 	SidebarDrawer,
 	SidebarFooter,
+	SidebarGroupAction,
 	SidebarHeader,
 	SidebarItem,
 	SidebarNav,
@@ -136,7 +137,7 @@ export function App() {
 						<ChevronRight size={16} />
 					</a>
 				</Button>
-				<span className="muted text-xs">GeekHub · 保持好奇，持续阅读</span>
+				<span className="muted text-basalt-sm">GeekHub · 保持好奇，持续阅读</span>
 			</div>
 		);
 	return <ReaderApp session={session.data} />;
@@ -438,17 +439,15 @@ function ReaderApp({ session }: { session: Session }) {
 
 				{!collapsed && (
 					<>
-						<div className="rail-section">
-							<span>订阅源</span>
-							<Button
-								variant="ghost"
-								size="icon"
-								aria-label="添加订阅"
-								onClick={() => setPanel("add")}
-							>
-								<Plus size={15} />
-							</Button>
-						</div>
+						<SidebarPartition
+							action={
+								<SidebarGroupAction aria-label="添加订阅" onClick={() => setPanel("add")}>
+									<Plus size={15} aria-hidden="true" />
+								</SidebarGroupAction>
+							}
+						>
+							订阅源
+						</SidebarPartition>
 						{categories.data?.map((category) => (
 							<CategoryGroup
 								key={category.id}
@@ -574,6 +573,7 @@ function ReaderApp({ session }: { session: Session }) {
 						}
 						breadcrumbs={mobile ? undefined : [{ label: "阅读" }]}
 						title={heading}
+						titleAs={selected && detail.data && !detail.isPending ? "span" : "h1"}
 						actions={
 							<>
 								{mobile ? (
@@ -712,8 +712,10 @@ function ReaderApp({ session }: { session: Session }) {
 										aria-label="当前订阅范围统计"
 										title="统计当前订阅范围的全部文章，不受搜索或阅读状态筛选影响"
 									>
-										<button
+										<Button
 											type="button"
+											variant="ghost"
+											size="sm"
 											className="list-stat"
 											aria-label="查看范围内全部文章"
 											aria-pressed={filter.view === "all"}
@@ -722,9 +724,11 @@ function ReaderApp({ session }: { session: Session }) {
 											<Inbox size={12} className="icon-info" aria-hidden="true" />
 											<span>文章</span>
 											<strong>{total?.toLocaleString("zh-CN") ?? "—"}</strong>
-										</button>
-										<button
+										</Button>
+										<Button
 											type="button"
+											variant="ghost"
+											size="sm"
 											className="list-stat"
 											aria-label="只看范围内未读文章"
 											aria-pressed={filter.view === "unread"}
@@ -733,7 +737,7 @@ function ReaderApp({ session }: { session: Session }) {
 											<BookOpen size={12} className="icon-reading" aria-hidden="true" />
 											<span>未读</span>
 											<strong>{unread?.toLocaleString("zh-CN") ?? "—"}</strong>
-										</button>
+										</Button>
 										<div
 											className="list-stat"
 											title={`已读 ${(total ?? 0) - (unread ?? 0)} 篇；列表已载入 ${articles.length} 篇${pages.hasNextPage ? "，可继续加载" : ""}`}

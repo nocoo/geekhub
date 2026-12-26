@@ -16,6 +16,9 @@ import {
 	TabsTrigger,
 	useConfirm,
 } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
+import { Empty } from "@nocoo/basalt/components/empty";
+import { Kbd } from "@nocoo/basalt/components/kbd";
 import {
 	ArrowUpRight,
 	BookOpen,
@@ -366,7 +369,7 @@ function Discover({ feeds, pending, save }: { feeds: Feed[]; pending: boolean; s
 					加载更多（已显示 {visible} / {matches.length}）
 				</Button>
 			)}
-			{directory.data && !matches.length && <p className="empty-state">没有找到匹配的订阅源。</p>}
+			{directory.data && !matches.length && <Empty size="sm" title="没有找到匹配的订阅源。" />}
 		</div>
 	);
 }
@@ -574,7 +577,7 @@ function Settings({
 							].map(([key, label]) => (
 								<div key={key}>
 									<dt>
-										<kbd>{key}</kbd>
+										<Kbd>{key}</Kbd>
 									</dt>
 									<dd>{label}</dd>
 								</div>
@@ -592,10 +595,12 @@ function Settings({
 					</div>
 					<div className="form-stack">
 						{local && (
-							<p className="local-ai-note">
-								<Sparkles size={16} className="icon-ai" aria-hidden="true" />
-								本地使用真实 AI 服务。请填写服务商密钥，测试连接并保存后使用。
-							</p>
+							<Banner
+								tone="info"
+								size="sm"
+								icon={<Sparkles size={16} aria-hidden="true" />}
+								description="本地使用真实 AI 服务。请填写服务商密钥，测试连接并保存后使用。"
+							/>
 						)}
 						<AiConfigProvider adapter={aiAdapter}>
 							<AiSettingsPanel

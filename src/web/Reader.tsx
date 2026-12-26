@@ -1,4 +1,6 @@
 import { Badge, Button } from "@nocoo/basalt";
+import { Empty } from "@nocoo/basalt/components/empty";
+import { Kbd } from "@nocoo/basalt/components/kbd";
 import {
 	ArrowLeft,
 	ArrowUpRight,
@@ -105,13 +107,13 @@ export function Reader({
 				</Button>
 				<div className="reader-keystrokes">
 					<span>
-						<kbd>J</kbd> / <kbd>K</kbd> 切换文章
+						<Kbd>J</Kbd> / <Kbd>K</Kbd> 切换文章
 					</span>
 					<span>
-						<kbd>/</kbd> 搜索文章
+						<Kbd>/</Kbd> 搜索文章
 					</span>
 					<span>
-						<kbd>Esc</kbd> 返回列表
+						<Kbd>Esc</Kbd> 返回列表
 					</span>
 				</div>
 				<span className="reader-signature">CURATED BY YOU. READ AT YOUR PACE.</span>
@@ -420,12 +422,16 @@ export function Reader({
 								/>
 							</Suspense>
 						) : (
-							<div className="empty-state">
-								<p>订阅源只提供了文章标题，可以提取全文或打开原文。</p>
-								<Button size="sm" disabled={Boolean(actionBusy)} onClick={() => onAction("full")}>
-									提取全文
-								</Button>
-							</div>
+							<Empty
+								size="sm"
+								title="订阅源未提供正文"
+								description="订阅源只提供了文章标题，可以提取全文或打开原文。"
+								action={
+									<Button size="sm" disabled={Boolean(actionBusy)} onClick={() => onAction("full")}>
+										提取全文
+									</Button>
+								}
+							/>
 						)}
 						<div className="article-end">
 							<Flower2 size={22} className="icon-reading" aria-hidden="true" />

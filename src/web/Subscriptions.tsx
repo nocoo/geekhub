@@ -1,4 +1,5 @@
 import { Badge, Button, Input, LayerCard, Switch } from "@nocoo/basalt";
+import { Empty } from "@nocoo/basalt/components/empty";
 import {
 	ArrowDown,
 	ArrowUp,
@@ -153,12 +154,14 @@ export function Subscriptions({
 				{search.trim() && " 清除筛选后可排序。"}
 			</p>
 			{!feeds.length && (
-				<div className="empty-state">
-					<Rss size={24} />
-					<p>添加一个喜欢的网站，开始订阅。</p>
-				</div>
+				<Empty
+					size="sm"
+					icon={<Rss aria-hidden="true" />}
+					title="暂无订阅源"
+					description="添加一个喜欢的网站，开始订阅。"
+				/>
 			)}
-			{feeds.length > 0 && !matches.length && <p className="empty-state">没有匹配的订阅源。</p>}
+			{feeds.length > 0 && !matches.length && <Empty size="sm" title="没有匹配的订阅源。" />}
 			{groups.map((group) => {
 				const rows = matches.filter((feed) => feed.category_id === group.id);
 				if (search.trim() && !rows.length) return null;

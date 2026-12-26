@@ -1,4 +1,6 @@
 import { Button, LayerCard } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
+import { Progress } from "@nocoo/basalt/components/progress";
 import { ArrowDown } from "@nocoo/basalt/icons";
 import { useId } from "react";
 import type { DiagnosticAssessment, DiagnosticDimension } from "./lib/diagnostic-score";
@@ -114,9 +116,12 @@ export function DiagnosticScore({
 							</dt>
 							<dd>
 								<div className="score-dimension-value">
-									<div className="score-track" aria-hidden="true">
-										{dimension.score !== null && <span style={{ width: `${dimension.score}%` }} />}
-									</div>
+									<Progress
+										value={dimension.score ?? 0}
+										size="sm"
+										className="flex-1"
+										aria-label={`${dimension.label}评分`}
+									/>
 									<strong>{dimension.score === null ? "未知" : `${dimension.score} / 100`}</strong>
 								</div>
 								<p>{dimension.evidence}</p>
@@ -125,7 +130,11 @@ export function DiagnosticScore({
 					))}
 				</dl>
 			</div>
-			{limit && <p className="diagnostic-warning">{limit}</p>}
+			{limit && (
+				<div className="mt-3">
+					<Banner tone="warning" size="sm" description={limit} />
+				</div>
+			)}
 			<details className="score-rules">
 				<summary>评分规则与依据</summary>
 				<p>

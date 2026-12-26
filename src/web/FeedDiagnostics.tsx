@@ -1,4 +1,5 @@
 import { Badge, Button, Input, LayerCard } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
 import {
 	ArrowRight,
 	ExternalLink,
@@ -64,12 +65,18 @@ function Coverage({
 				</div>
 			</dl>
 			{inspection.ageDays !== null && inspection.ageDays >= staleAfterDays && (
-				<p className="diagnostic-warning">
-					已超过 {staleAfterDays} 天没有发布新内容，可能停更；可结合主站和替代地址决定是否保留。
-				</p>
+				<div className="mt-2">
+					<Banner
+						tone="warning"
+						size="sm"
+						description={`已超过 ${staleAfterDays} 天没有发布新内容，可能停更；可结合主站和替代地址决定是否保留。`}
+					/>
+				</div>
 			)}
 			{inspection.entries === 0 && (
-				<p className="diagnostic-warning">源可以解析，但没有返回文章。</p>
+				<div className="mt-2">
+					<Banner tone="warning" size="sm" description="源可以解析，但没有返回文章。" />
+				</div>
 			)}
 			{inspection.entries !== null && inspection.entries > inspection.readableEntries && (
 				<p className="field-hint">
@@ -77,11 +84,20 @@ function Coverage({
 					条；缺少标题或安全链接的条目不会入库。时间范围覆盖全部返回条目。
 				</p>
 			)}
-			{inspection.entries !== null && (
-				<p className={inspection.contentEntries === 0 ? "diagnostic-warning" : "field-hint"}>
-					{`前 ${Math.min(200, inspection.entries)} 条中 ${inspection.contentEntries} 条提供有效正文或摘要；仅标题、链接或图片不计为正文。`}
-				</p>
-			)}
+			{inspection.entries !== null &&
+				(inspection.contentEntries === 0 ? (
+					<div className="mt-2">
+						<Banner
+							tone="warning"
+							size="sm"
+							description={`前 ${Math.min(200, inspection.entries)} 条中 ${inspection.contentEntries} 条提供有效正文或摘要；仅标题、链接或图片不计为正文。`}
+						/>
+					</div>
+				) : (
+					<p className="field-hint">
+						{`前 ${Math.min(200, inspection.entries)} 条中 ${inspection.contentEntries} 条提供有效正文或摘要；仅标题、链接或图片不计为正文。`}
+					</p>
+				))}
 			{(inspection.undatedEntries > 0 || inspection.futureEntries > 0) && (
 				<p className="field-hint">
 					{inspection.undatedEntries} 条未提供有效时间，{inspection.futureEntries}{" "}

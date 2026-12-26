@@ -1,4 +1,7 @@
-import { Button, Input } from "@nocoo/basalt";
+import { Button } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
+import { Empty } from "@nocoo/basalt/components/empty";
+import { InputGroup } from "@nocoo/basalt/components/input-group";
 import {
 	Activity,
 	ArrowUpRight,
@@ -121,15 +124,17 @@ export function ActivityPanel({
 				))}
 			</fieldset>
 			<div className="activity-filters">
-				<div className="activity-search">
-					<Search size={14} aria-hidden="true" />
-					<Input
+				<InputGroup className="activity-search">
+					<InputGroup.Addon>
+						<Search size={14} aria-hidden="true" />
+					</InputGroup.Addon>
+					<InputGroup.Input
 						aria-label="搜索活动"
 						placeholder="搜索文章、订阅或详情"
 						value={search}
 						onChange={(event) => setSearch(event.target.value)}
 					/>
-				</div>
+				</InputGroup>
 				<SelectField
 					label="按状态筛选日志"
 					value={level || "all"}
@@ -152,13 +157,18 @@ export function ActivityPanel({
 				/>
 			</div>
 			{error && (
-				<div className="activity-error" role="alert">
-					<CircleAlert size={16} />
-					<span>活动更新失败：{error}</span>
-					<Button size="sm" variant="outline" onClick={onRetry}>
-						重试
-					</Button>
-				</div>
+				<Banner
+					tone="danger"
+					size="sm"
+					role="alert"
+					icon={<CircleAlert size={16} aria-hidden="true" />}
+					title={`活动更新失败：${error}`}
+					action={
+						<Banner.Action size="sm" variant="secondary" onClick={onRetry}>
+							重试
+						</Banner.Action>
+					}
+				/>
 			)}
 			<div
 				className="activity-timeline"
@@ -168,14 +178,17 @@ export function ActivityPanel({
 				aria-busy={loading}
 			>
 				{!filtered.length && (
-					<div className="empty-state">
-						<Activity size={28} aria-hidden="true" />
-						<h3>{loading ? "正在读取活动…" : logs.length ? "没有匹配的活动" : "暂无后台活动"}</h3>
-						<p>
-							{logs.length
-								? "调整筛选条件，查看其他记录。"
-								: "订阅更新、翻译和诊断的进展会出现在这里。"}
-						</p>
+					<div className="activity-empty">
+						<Empty
+							size="sm"
+							icon={<Activity aria-hidden="true" />}
+							title={loading ? "正在读取活动…" : logs.length ? "没有匹配的活动" : "暂无后台活动"}
+							description={
+								logs.length
+									? "调整筛选条件，查看其他记录。"
+									: "订阅更新、翻译和诊断的进展会出现在这里。"
+							}
+						/>
 					</div>
 				)}
 				{filtered.map((log) => {
