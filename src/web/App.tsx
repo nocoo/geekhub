@@ -28,7 +28,7 @@ import {
 	SidebarUser,
 	toast,
 } from "@nocoo/basalt";
-import { AppHeader, AppHeaderMenuButton } from "@nocoo/basalt/components/app-header";
+import { AppHeader, AppHeaderMenuButton, HeaderAction } from "@nocoo/basalt/components/app-header";
 import { AppMain, AppShell, AppSkipLink } from "@nocoo/basalt/components/app-shell";
 import {
 	ContextMenu,
@@ -56,7 +56,6 @@ import {
 	Compass,
 	Ellipsis,
 	Inbox,
-	Info,
 	LoaderCircle,
 	Menu,
 	Pencil,
@@ -155,7 +154,7 @@ function ReaderApp({ session }: { session: Session }) {
 	const [settingsTab, setSettingsTab] = useState("feeds");
 	const [selectedFeedId, setSelectedFeedId] = useState<string | null>(null);
 	const setNotice = useCallback((message: string) => {
-		toast(message, { duration: 5000, icon: <Info size={18} aria-hidden="true" /> });
+		toast.info(message, { duration: 5000 });
 	}, []);
 	const vm = useReaderViewModel(setNotice);
 	const {
@@ -519,7 +518,7 @@ function ReaderApp({ session }: { session: Session }) {
 					<DialogContent
 						size="md"
 						closeLabel="关闭搜索"
-						className="search-dialog grid gap-3"
+						className="search-dialog"
 						onKeyDown={(event) => {
 							if (event.key !== "Escape") return;
 							event.stopPropagation();
@@ -530,11 +529,9 @@ function ReaderApp({ session }: { session: Session }) {
 							setSearchOpen(false);
 						}}
 					>
-						<DialogHeader className="gap-1 space-y-0">
-							<DialogTitle className="leading-7">搜索文章</DialogTitle>
-							<DialogDescription className="leading-5">
-								搜索「{heading}」中的文章。
-							</DialogDescription>
+						<DialogHeader>
+							<DialogTitle>搜索文章</DialogTitle>
+							<DialogDescription>搜索「{heading}」中的文章。</DialogDescription>
 						</DialogHeader>
 						<form
 							className="flex items-center gap-2"
@@ -565,22 +562,14 @@ function ReaderApp({ session }: { session: Session }) {
 								<AppHeaderMenuButton
 									ref={mobileTriggerRef}
 									label="切换订阅导航"
-									className="h-11 w-11"
 									aria-controls={drawerId}
 									aria-expanded={mobileOpen}
 									onClick={() => setMobileOpen(true)}
 								/>
 							) : (
-								<HeaderTooltip label="切换订阅导航">
-									<Button
-										variant="ghost"
-										size="icon"
-										aria-label="切换订阅导航"
-										onClick={() => setCollapsed(!collapsed)}
-									>
-										<Menu size={18} />
-									</Button>
-								</HeaderTooltip>
+								<HeaderAction label="切换订阅导航" onClick={() => setCollapsed(!collapsed)}>
+									<Menu size={18} aria-hidden="true" />
+								</HeaderAction>
 							)
 						}
 						breadcrumbs={mobile ? undefined : [{ label: "阅读" }]}
@@ -590,14 +579,9 @@ function ReaderApp({ session }: { session: Session }) {
 								{mobile ? (
 									<DropdownMenu modal={false}>
 										<DropdownMenuTrigger asChild>
-											<Button
-												variant="ghost"
-												size="icon"
-												className="h-11 w-11"
-												aria-label="更多操作"
-											>
+											<HeaderAction label="更多操作" tooltip={false}>
 												<Ellipsis size={18} aria-hidden="true" />
-											</Button>
+											</HeaderAction>
 										</DropdownMenuTrigger>
 										<DropdownMenuContent align="end">
 											<DropdownMenuItem onSelect={() => setPanel("logs")}>
@@ -629,7 +613,7 @@ function ReaderApp({ session }: { session: Session }) {
 								) : (
 									<HeaderTooltip label={`后台活动 · ${activityMessage}`}>
 										<Button
-											variant="ghost"
+											variant="outline"
 											size="sm"
 											className="feed-activity"
 											aria-label="查看后台活动详情"
@@ -658,7 +642,6 @@ function ReaderApp({ session }: { session: Session }) {
 											aria-label="刷新订阅"
 											disabled={vm.refresh.isPending || busy}
 											onClick={() => vm.refresh.mutate()}
-											className="h-11 w-11"
 											aria-keyshortcuts="r"
 										>
 											<RefreshCw size={16} className={`icon-reading ${busy ? "spinning" : ""}`} />
@@ -667,18 +650,13 @@ function ReaderApp({ session }: { session: Session }) {
 								</HeaderTooltip>
 								{!mobile && <GeekHubLinks />}
 								<ThemeToggle aria-label="切换主题" />
-								<HeaderTooltip label="设置">
-									<Button
-										variant="ghost"
-										size="icon"
-										aria-label="设置"
-										className="h-11 w-11"
-										aria-haspopup="dialog"
-										onClick={() => setPanel("settings")}
-									>
-										<Settings size={17} className="icon-info" aria-hidden="true" />
-									</Button>
-								</HeaderTooltip>
+								<HeaderAction
+									label="设置"
+									aria-haspopup="dialog"
+									onClick={() => setPanel("settings")}
+								>
+									<Settings size={17} className="icon-info" aria-hidden="true" />
+								</HeaderAction>
 							</>
 						}
 					/>
@@ -698,7 +676,7 @@ function ReaderApp({ session }: { session: Session }) {
 										</h2>
 										{currentFeed?.site_url && (
 											<HeaderTooltip label="打开订阅网站">
-												<Button variant="ghost" size="icon" className="list-icon-button" asChild>
+												<Button variant="ghost" size="icon-sm" asChild>
 													<a
 														href={currentFeed.site_url}
 														target="_blank"
@@ -718,8 +696,7 @@ function ReaderApp({ session }: { session: Session }) {
 										>
 											<Button
 												variant="ghost"
-												size="icon"
-												className="list-icon-button"
+												size="icon-sm"
 												aria-label={currentFeed ? "订阅设置" : "阅读器设置"}
 												aria-haspopup="dialog"
 												onClick={() =>
@@ -777,8 +754,7 @@ function ReaderApp({ session }: { session: Session }) {
 											</span>
 											<Button
 												variant="ghost"
-												size="icon"
-												className="list-icon-button"
+												size="icon-sm"
 												aria-label="清除搜索"
 												title="清除搜索"
 												onClick={() => choose({ ...filter, search: "" })}
@@ -828,8 +804,7 @@ function ReaderApp({ session }: { session: Session }) {
 										<span className="inline-flex">
 											<Button
 												variant="ghost"
-												size="icon"
-												className="list-icon-button"
+												size="icon-sm"
 												aria-label={currentFeed ? "刷新当前订阅" : "刷新全部订阅"}
 												disabled={vm.refresh.isPending || busy}
 												onClick={() => vm.refresh.mutate()}
@@ -845,8 +820,7 @@ function ReaderApp({ session }: { session: Session }) {
 									<HeaderTooltip label="搜索当前范围 (/) · J / K 切换文章">
 										<Button
 											variant="ghost"
-											size="icon"
-											className="list-icon-button"
+											size="icon-sm"
 											aria-label="在当前范围搜索"
 											aria-haspopup="dialog"
 											onClick={() => {
@@ -861,8 +835,7 @@ function ReaderApp({ session }: { session: Session }) {
 										<HeaderTooltip label="诊断订阅 · 连接、时效与替代 RSS">
 											<Button
 												variant="ghost"
-												size="icon"
-												className="feed-debug list-icon-button"
+												size="icon-sm"
 												aria-label={`诊断 ${currentFeed.title}`}
 												onClick={() => diagnose(currentFeed)}
 											>
@@ -873,8 +846,7 @@ function ReaderApp({ session }: { session: Session }) {
 									<HeaderTooltip label="将当前订阅范围全部标为已读">
 										<Button
 											variant="ghost"
-											size="icon"
-											className="list-icon-button"
+											size="icon-sm"
 											aria-label="全部标为已读"
 											disabled={!unread || vm.markRead.isPending}
 											onClick={() => vm.markRead.mutate(filter)}
@@ -1004,8 +976,9 @@ function ReaderApp({ session }: { session: Session }) {
 									)}
 									{pages.hasNextPage && (
 										<Button
-											className="load-more"
 											variant="ghost"
+											size="sm"
+											className="mx-auto my-2 flex"
 											onClick={() => void pages.fetchNextPage()}
 											disabled={pages.isFetchingNextPage}
 										>
@@ -1098,7 +1071,7 @@ function CategoryGroup({
 				<CollapsibleTrigger asChild>
 					<Button
 						variant="ghost"
-						size="icon"
+						size="icon-sm"
 						className="sidebar-category-toggle"
 						aria-label={`展开或收起 ${category.name}`}
 					>
@@ -1226,7 +1199,6 @@ function FeedItem({
 				</SidebarItem>
 			</ContextMenuTrigger>
 			<ContextMenuContent
-				className="feed-context-menu"
 				aria-label={`${feed.title} 的订阅菜单`}
 				onFocusOutside={(event) => {
 					// Touch release can return focus to the trigger before a menu item is chosen.

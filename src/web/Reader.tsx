@@ -214,7 +214,7 @@ export function Reader({
 								{article.title}
 								<Button
 									variant="ghost"
-									size="icon"
+									size="icon-sm"
 									aria-label="重新翻译标题"
 									disabled={!canGenerate || Boolean(actionBusy)}
 									onClick={() => run("translate-title", true)}
@@ -247,7 +247,7 @@ export function Reader({
 									<Sparkles size={13} className="icon-ai" />
 									阅读助手
 								</span>
-								<Button variant="ghost" size="icon" aria-label="AI 设置" onClick={onAiSettings}>
+								<Button variant="ghost" size="icon-sm" aria-label="AI 设置" onClick={onAiSettings}>
 									<Settings2 size={14} />
 								</Button>
 							</div>

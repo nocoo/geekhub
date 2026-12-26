@@ -35,7 +35,11 @@ export function SelectField({
 			onValueChange={onValueChange}
 			disabled={disabled}
 		>
-			<SelectTrigger id={id} aria-label={label} className="select-control">
+			<SelectTrigger
+				id={id}
+				aria-label={label}
+				className="min-w-0 [&>span]:min-w-0 [&>span]:truncate"
+			>
 				<SelectValue />
 			</SelectTrigger>
 			<SelectContent className="select-options">

@@ -47,7 +47,7 @@ function OrderControls({
 			<Button
 				type="button"
 				variant="ghost"
-				size="icon"
+				size="icon-sm"
 				className="drag-handle"
 				draggable={!disabled}
 				disabled={disabled}
@@ -61,7 +61,7 @@ function OrderControls({
 			<Button
 				type="button"
 				variant="ghost"
-				size="icon"
+				size="icon-sm"
 				disabled={disabled || index === 0}
 				aria-label={`上移 ${name}`}
 				title="上移"
@@ -72,7 +72,7 @@ function OrderControls({
 			<Button
 				type="button"
 				variant="ghost"
-				size="icon"
+				size="icon-sm"
 				disabled={disabled || index === count - 1}
 				aria-label={`下移 ${name}`}
 				title="下移"
@@ -197,7 +197,7 @@ export function Subscriptions({
 										);
 									}}
 								>
-									<LayerCard className="manage-feed">
+									<LayerCard padding="sm" className="manage-feed">
 										<div className="manage-feed-heading">
 											<OrderControls
 												name={feed.title}
@@ -529,7 +529,7 @@ export function Categories({ categories, feeds, pending, save, remove }: Props) 
 							}
 						}}
 					>
-						<LayerCard className="category-editor">
+						<LayerCard padding="sm">
 							<form
 								className="category-row"
 								onSubmit={(event) => {
@@ -577,7 +577,7 @@ export function Categories({ categories, feeds, pending, save, remove }: Props) 
 											defaultValue={category.icon}
 											placeholder="图标"
 											maxLength={8}
-											className="category-icon-input"
+											className="max-w-16"
 										/>
 									</label>
 									<label className="field-label" htmlFor={`category-color-${category.id}`}>

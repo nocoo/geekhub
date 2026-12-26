@@ -38,7 +38,6 @@ createRoot(root).render(
 						<App />
 						<Toaster
 							position="bottom-right"
-							className="reader-toasts"
 							offset={20}
 							mobileOffset={12}
 							visibleToasts={3}

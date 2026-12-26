@@ -121,10 +121,10 @@ export function Panels(props: Props) {
 					key={props.panel}
 					size={props.panel === "add" || props.panel === "edit-feed" ? "lg" : "xl"}
 					closeLabel="关闭窗口"
-					className={`app-dialog ${props.panel === "settings" ? "settings-dialog" : props.panel === "logs" ? "activity-dialog" : ""}`}
+					className={`app-dialog${props.panel === "settings" ? " settings-dialog" : props.panel === "logs" ? " activity-dialog" : ""}`}
 				>
-					<DialogHeader className="gap-1 space-y-0">
-						<DialogTitle className="panel-title leading-7">
+					<DialogHeader>
+						<DialogTitle className="panel-title">
 							<PanelIcon
 								size={20}
 								className={
@@ -138,7 +138,7 @@ export function Panels(props: Props) {
 							/>
 							{title[0]}
 						</DialogTitle>
-						<DialogDescription className="leading-5">{title[1]}</DialogDescription>
+						<DialogDescription>{title[1]}</DialogDescription>
 					</DialogHeader>
 					{props.panel === "add" && (
 						<AddFeed
@@ -636,7 +636,7 @@ function Settings({
 								{ label: "收藏文章", value: stats?.starred },
 								{ label: "正文数据", value: sizeLabel(stats?.bytes ?? 0) },
 							].map((item) => (
-								<LayerCard key={item.label}>
+								<LayerCard key={item.label} padding="sm">
 									<span>{item.label}</span>
 									<strong>{item.value ?? "—"}</strong>
 								</LayerCard>
