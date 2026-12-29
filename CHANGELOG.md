@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.5.8 — 2026-12-29
+
+- Harden `/api/live` per `system1-live` (B2): replace business-table `settings` query with `SELECT 1 AS ok`, add explicit `!env.DB` check and shared 2,000 ms `withDeadline` timeout, return HTTP `503` `status: "down"` with `checks: { db }` and `console.error`, and set `Content-Type: application/json; charset=utf-8`, `Cache-Control: no-store`, `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`.
+- Add unit tests covering `/api/live` headers, missing binding, timeout, and error redaction, and tighten CD smoke verification.
+- Include recent Basalt UI migration and dependency updates (`@nocoo/basalt` `^3.10.0`, `cf` `1.2.0`, `nocoo/base-ci` `v2026.29`).
+
 ## v1.5.7 — 2026-12-20
 
 - Upgrade `@nocoo/basalt` to `^3.7.0`.
