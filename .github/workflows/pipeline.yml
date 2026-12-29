@@ -39,10 +39,15 @@ jobs:
       environment: production
       concurrency-group: deploy-geekhub-production
       verify-command: |
+        headers=$(mktemp)
         response=$(mktemp)
-        trap 'rm -f "$response"' EXIT
-        status=$(curl --silent --show-error --max-time 20 --output "$response" --write-out '%{http_code}' https://geekhub.hexly.ai/api/live)
+        trap 'rm -f "$headers" "$response"' EXIT
+        status=$(curl --silent --show-error --max-time 5 --max-redirs 0 -D "$headers" --output "$response" --write-out '%{http_code}' https://geekhub.hexly.ai/api/live)
         test "$status" = 200
-        jq -e --arg version "$(jq -r .version package.json)" '.status == "ok" and .storage == "d1" and .version == $version' "$response"
+        grep -Eiq '^content-type:[[:space:]]*application/json[[:space:]]*;[[:space:]]*charset=utf-8[[:space:]]*$' "$headers"
+        grep -Eiq '^cache-control:.*\bno-store\b' "$headers"
+        grep -Eiq '^x-robots-tag:.*\bnoindex\b' "$headers"
+        grep -Eiq '^x-content-type-options:.*\bnosniff\b' "$headers"
+        jq -se --arg version "$(jq -r .version package.json)" 'length == 1 and (.[0] | .status == "ok" and .storage == "d1" and .version == $version and .checks.db == "ok")' "$response"
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

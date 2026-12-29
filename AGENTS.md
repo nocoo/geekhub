@@ -13,7 +13,7 @@ Docs: [README](README.md) · [Arch](docs/01-architecture.md) · [Import](docs/04
 
 ## Invariants
 
-- Shared D1 (`migrations/` schema; `package.json` = UI & `/api/live`); never partition by Access subject, email, or `user_id`.
+- Shared D1 (`migrations/` schema; `package.json` = UI & `/api/live`, following `system1-live`); never partition by Access subject, email, or `user_id`.
 - Feed URL edits keep articles/state; `docs/archieve/` is historical outside build/lint/test (still scanned by `gate:security`).
 - Verify Access JWT (sig/iss/aud, fail closed in prod); local identity & mock AI are loopback-only.
 - `src/web` browser, `src/worker` server, `src/shared` shared; never import AI `/server` or secrets into web.
