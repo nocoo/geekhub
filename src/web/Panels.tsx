@@ -409,11 +409,17 @@ function Settings({
 			<TabsList className="settings-nav" showIndicator={false} aria-label="设置范围">
 				<TabsTrigger value="feeds">
 					<Rss size={14} className="icon-feed" aria-hidden="true" />
-					订阅源 <Badge>{feeds.length}</Badge>
+					订阅源{" "}
+					<span className="settings-nav-count">
+						<Badge>{feeds.length}</Badge>
+					</span>
 				</TabsTrigger>
 				<TabsTrigger value="categories">
 					<FolderOpen size={14} className="icon-save" aria-hidden="true" />
-					分类 <Badge>{categories.length}</Badge>
+					分类{" "}
+					<span className="settings-nav-count">
+						<Badge>{categories.length}</Badge>
+					</span>
 				</TabsTrigger>
 				<TabsTrigger value="reading">
 					<BookOpen size={14} className="icon-reading" aria-hidden="true" />

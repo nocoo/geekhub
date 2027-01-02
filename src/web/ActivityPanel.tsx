@@ -107,7 +107,7 @@ export function ActivityPanel({
 			<fieldset className="activity-categories" aria-label="活动类型">
 				<Button size="sm" variant="ghost" aria-pressed={!category} onClick={() => setCategory("")}>
 					<Activity size={14} aria-hidden="true" />
-					全部<span>{logs.length}</span>
+					全部<span className="activity-category-count">{logs.length}</span>
 				</Button>
 				{Object.entries(kinds).map(([key, { label, Icon }]) => (
 					<Button
@@ -119,7 +119,9 @@ export function ActivityPanel({
 					>
 						<Icon size={14} aria-hidden="true" />
 						{label}
-						<span>{logs.filter((log) => (log.category ?? "feed") === key).length}</span>
+						<span className="activity-category-count">
+							{logs.filter((log) => (log.category ?? "feed") === key).length}
+						</span>
 					</Button>
 				))}
 			</fieldset>
