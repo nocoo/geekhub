@@ -100,7 +100,7 @@ import { Panels } from "./Panels";
 import { Reader } from "./Reader";
 import { ThemeToggle } from "./theme-toggle";
 
-const mobileQuery = "(max-width: 900px)";
+const mobileQuery = "(max-width: 767px)";
 const subscribeMobile = (callback: () => void) => {
 	const media = window.matchMedia(mobileQuery);
 	media.addEventListener("change", callback);
@@ -230,10 +230,7 @@ function ReaderApp({ session }: { session: Session }) {
 		anchor.current = null;
 		vm.choose(next);
 		setSearch(next.search);
-		if (mobile) {
-			setMobileOpen(false);
-			requestAnimationFrame(() => mobileTriggerRef.current?.focus());
-		}
+		if (mobileOpen) setMobileOpen(false);
 	}
 	function diagnose(feed: Feed) {
 		setSelectedFeedId(feed.id);
@@ -364,154 +361,154 @@ function ReaderApp({ session }: { session: Session }) {
 		</Avatar>
 	);
 
-	const navigationSidebar = (
-		<Sidebar aria-label="订阅导航" className="reader-sidebar" resizable={!mobile}>
-			<SidebarHeader>
-				<SidebarBrand
-					logo={<img src="/logo-64.png" alt="" />}
-					name="GeekHub"
-					version={`v${APP_VERSION}`}
-					action={
-						mobile ? (
-							<SidebarToggle
-								mode="dismiss"
-								onDismiss={() => setMobileOpen(false)}
-								dismissLabel="关闭订阅导航"
-							/>
-						) : undefined
-					}
-				/>
-			</SidebarHeader>
-			<SidebarNav>
-				<SidebarSearch
-					shortcut="/"
-					aria-label="搜索文章"
-					aria-keyshortcuts="/"
-					aria-haspopup="dialog"
-					onClick={() => setSearchOpen(true)}
-				>
-					搜索文章
-				</SidebarSearch>
-				{!collapsed && <SidebarPartition>你的阅读空间</SidebarPartition>}
-				{(
-					[
-						{
-							view: "all",
-							label: "全部文章",
-							icon: Inbox,
-							tone: "info",
-							count: stats.data?.articles,
-						},
-						{
-							view: "unread",
-							label: "未读文章",
-							icon: BookOpen,
-							tone: "reading",
-							count: stats.data?.unread,
-						},
-						{
-							view: "starred",
-							label: "我的收藏",
-							icon: Star,
-							tone: "save",
-							count: stats.data?.starred,
-						},
-						{
-							view: "later",
-							label: "稍后阅读",
-							icon: Bookmark,
-							tone: "later",
-							count: stats.data?.later,
-						},
-					] as const
-				).map((item) => (
-					<SidebarItem
-						key={item.view}
-						className={`sidebar-view-link ${collapsed ? "self-center" : ""}`}
-						aria-label={item.label}
-						active={filter.view === item.view && !filter.feedId && !filter.categoryId}
-						onClick={() => choose({ view: item.view, search: "" })}
-						icon={<item.icon size={17} className={`icon-${item.tone}`} aria-hidden="true" />}
-						label={item.label}
-						count={item.count ?? "—"}
+	const renderSidebar = (inDrawer: boolean) => {
+		const isCollapsed = inDrawer ? false : collapsed;
+		return (
+			<Sidebar aria-label="订阅导航" className="reader-sidebar" resizable={!inDrawer}>
+				<SidebarHeader>
+					<SidebarBrand
+						logo={<img src="/logo-64.png" alt="" />}
+						name="GeekHub"
+						version={`v${APP_VERSION}`}
+						action={
+							inDrawer ? (
+								<SidebarToggle
+									mode="dismiss"
+									onDismiss={() => setMobileOpen(false)}
+									dismissLabel="关闭订阅导航"
+								/>
+							) : undefined
+						}
 					/>
-				))}
+				</SidebarHeader>
+				<SidebarNav>
+					<SidebarSearch
+						shortcut="/"
+						aria-label="搜索文章"
+						aria-keyshortcuts="/"
+						aria-haspopup="dialog"
+						onClick={() => setSearchOpen(true)}
+					>
+						搜索文章
+					</SidebarSearch>
+					{!isCollapsed && <SidebarPartition>你的阅读空间</SidebarPartition>}
+					{(
+						[
+							{
+								view: "all",
+								label: "全部文章",
+								icon: Inbox,
+								tone: "info",
+								count: stats.data?.articles,
+							},
+							{
+								view: "unread",
+								label: "未读文章",
+								icon: BookOpen,
+								tone: "reading",
+								count: stats.data?.unread,
+							},
+							{
+								view: "starred",
+								label: "我的收藏",
+								icon: Star,
+								tone: "save",
+								count: stats.data?.starred,
+							},
+							{
+								view: "later",
+								label: "稍后阅读",
+								icon: Bookmark,
+								tone: "later",
+								count: stats.data?.later,
+							},
+						] as const
+					).map((item) => (
+						<SidebarItem
+							key={item.view}
+							className={`sidebar-view-link ${isCollapsed ? "self-center" : ""}`}
+							aria-label={item.label}
+							active={filter.view === item.view && !filter.feedId && !filter.categoryId}
+							onClick={() => choose({ view: item.view, search: "" })}
+							icon={<item.icon size={17} className={`icon-${item.tone}`} aria-hidden="true" />}
+							label={item.label}
+							count={item.count ?? "—"}
+						/>
+					))}
 
-				{!collapsed && (
-					<>
-						<SidebarPartition
-							action={
-								<SidebarGroupAction aria-label="添加订阅" onClick={() => setPanel("add")}>
-									<Plus size={15} aria-hidden="true" />
-								</SidebarGroupAction>
-							}
-						>
-							订阅源
-						</SidebarPartition>
-						{categories.data?.map((category) => (
-							<CategoryGroup
-								key={category.id}
-								category={category}
-								feeds={feeds.data?.filter((feed) => feed.category_id === category.id) ?? []}
-								filter={filter}
-								onChoose={choose}
-								onManage={manageFeed}
-							/>
-						))}
-						{feeds.data
-							?.filter((feed) => !feed.category_id)
-							.map((feed) => (
-								<FeedItem
-									key={feed.id}
-									feed={feed}
-									active={filter.feedId === feed.id}
-									onClick={() => choose({ view: "all", feedId: feed.id, search: "" })}
+					{!isCollapsed && (
+						<>
+							<SidebarPartition
+								action={
+									<SidebarGroupAction aria-label="添加订阅" onClick={() => setPanel("add")}>
+										<Plus size={15} aria-hidden="true" />
+									</SidebarGroupAction>
+								}
+							>
+								订阅源
+							</SidebarPartition>
+							{categories.data?.map((category) => (
+								<CategoryGroup
+									key={category.id}
+									category={category}
+									feeds={feeds.data?.filter((feed) => feed.category_id === category.id) ?? []}
+									filter={filter}
+									onChoose={choose}
 									onManage={manageFeed}
 								/>
 							))}
+							{feeds.data
+								?.filter((feed) => !feed.category_id)
+								.map((feed) => (
+									<FeedItem
+										key={feed.id}
+										feed={feed}
+										active={filter.feedId === feed.id}
+										onClick={() => choose({ view: "all", feedId: feed.id, search: "" })}
+										onManage={manageFeed}
+									/>
+								))}
 
-						{feeds.isError && <p className="inline-error">{feeds.error.message}</p>}
-					</>
-				)}
-				<SidebarItem
-					className={`sidebar-view-link discover-nav ${collapsed ? "self-center" : "mx-3 w-auto"}`}
-					aria-label="发现好内容"
-					onClick={() => setPanel("discover")}
-					icon={<Compass size={17} className="icon-discover" aria-hidden="true" />}
-					label="发现好内容"
-					badge={<ChevronRight size={14} aria-hidden="true" />}
-				/>
-			</SidebarNav>
-			<SidebarFooter>
-				<SidebarUser
-					name={session.user.name}
-					email={session.local ? "本地阅读空间" : session.user.email}
-					avatar={avatar}
-					signOutHref={session.local ? undefined : "/cdn-cgi/access/logout"}
-					signOutLabel="退出登录"
-				/>
-			</SidebarFooter>
-		</Sidebar>
-	);
+							{feeds.isError && <p className="inline-error">{feeds.error.message}</p>}
+						</>
+					)}
+					<SidebarItem
+						className={`sidebar-view-link discover-nav ${isCollapsed ? "self-center" : "mx-3 w-auto"}`}
+						aria-label="发现好内容"
+						onClick={() => setPanel("discover")}
+						icon={<Compass size={17} className="icon-discover" aria-hidden="true" />}
+						label="发现好内容"
+						badge={<ChevronRight size={14} aria-hidden="true" />}
+					/>
+				</SidebarNav>
+				<SidebarFooter>
+					<SidebarUser
+						name={session.user.name}
+						email={session.local ? "本地阅读空间" : session.user.email}
+						avatar={avatar}
+						signOutHref={session.local ? undefined : "/cdn-cgi/access/logout"}
+						signOutLabel="退出登录"
+					/>
+				</SidebarFooter>
+			</Sidebar>
+		);
+	};
 
 	return (
 		<SidebarProvider collapsed={collapsed} onCollapsedChange={setCollapsed} defaultWidth={224}>
 			<AppShell className="geekhub-shell">
 				<AppSkipLink>跳到阅读内容</AppSkipLink>
-				{!mobile ? (
-					navigationSidebar
-				) : (
-					<SidebarDrawer
-						id={drawerId}
-						open={mobileOpen}
-						onOpenChange={setMobileOpen}
-						returnFocusRef={mobileTriggerRef}
-						title="订阅导航"
-						description="浏览订阅、分类和阅读范围"
-					>
-						{navigationSidebar}
-					</SidebarDrawer>
-				)}
+				<div className="hidden md:flex">{renderSidebar(false)}</div>
+				<SidebarDrawer
+					id={drawerId}
+					open={mobileOpen}
+					onOpenChange={setMobileOpen}
+					returnFocusRef={mobileTriggerRef}
+					title="订阅导航"
+					description="浏览订阅、分类和阅读范围"
+				>
+					{renderSidebar(true)}
+				</SidebarDrawer>
 
 				<Dialog open={searchOpen} onOpenChange={setSearchOpen}>
 					<DialogContent
@@ -556,24 +553,29 @@ function ReaderApp({ session }: { session: Session }) {
 				<AppMain>
 					<AppHeader
 						density="compact"
+						className={selected ? "hidden md:flex" : undefined}
 						leading={
-							mobile ? (
+							<>
 								<AppHeaderMenuButton
 									ref={mobileTriggerRef}
+									className="md:hidden"
 									label="切换订阅导航"
 									aria-controls={drawerId}
 									aria-expanded={mobileOpen}
 									onClick={() => setMobileOpen(true)}
 								/>
-							) : (
-								<HeaderAction label="切换订阅导航" onClick={() => setCollapsed(!collapsed)}>
+								<HeaderAction
+									className="hidden md:inline-flex"
+									label="切换订阅导航"
+									onClick={() => setCollapsed(!collapsed)}
+								>
 									<Menu size={18} aria-hidden="true" />
 								</HeaderAction>
-							)
+							</>
 						}
 						breadcrumbs={mobile ? undefined : [{ label: "阅读" }]}
 						title={heading}
-						titleAs={selected && detail.data && !detail.isPending ? "span" : "h1"}
+						titleAs={selected && (mobile || (detail.data && !detail.isPending)) ? "span" : "h1"}
 						actions={
 							<>
 								{mobile ? (
@@ -660,368 +662,365 @@ function ReaderApp({ session }: { session: Session }) {
 							</>
 						}
 					/>
-					<div className="island-wrap">
-						<ContentIsland className={`reading-island ${selected ? "has-selection" : ""}`}>
-							<section className="article-list" aria-label="文章列表">
-								<div className="list-heading">
-									<div className="list-title">
-										<h2
-											title={
-												currentFeed?.description
-													? `${heading} · ${currentFeed.description}`
-													: heading
-											}
-										>
-											{heading}
-										</h2>
-										{currentFeed?.site_url && (
-											<HeaderTooltip label="打开订阅网站">
-												<Button variant="ghost" size="icon-sm" asChild>
-													<a
-														href={currentFeed.site_url}
-														target="_blank"
-														rel="noopener noreferrer"
-														aria-label="打开订阅网站"
-													>
-														<ArrowUpRight size={14} className="icon-feed" aria-hidden="true" />
-														<span className="sr-only">打开订阅网站</span>
-													</a>
-												</Button>
-											</HeaderTooltip>
-										)}
-										<HeaderTooltip
-											label={
-												currentFeed ? "订阅设置 · 名称、分类与翻译" : "阅读器设置 · 订阅、阅读与 AI"
-											}
-										>
-											<Button
-												variant="ghost"
-												size="icon-sm"
-												aria-label={currentFeed ? "订阅设置" : "阅读器设置"}
-												aria-haspopup="dialog"
-												onClick={() =>
-													currentFeed ? manageFeed(currentFeed, "edit-feed") : setPanel("settings")
-												}
-											>
-												<Settings size={15} className="icon-info" aria-hidden="true" />
+					<ContentIsland
+						mobileSurface={selected ? "edge-to-edge" : "inset"}
+						className={`reading-island ${selected ? "has-selection" : ""}`}
+					>
+						<section className="article-list" aria-label="文章列表">
+							<div className="list-heading">
+								<div className="list-title">
+									<h2
+										title={
+											currentFeed?.description ? `${heading} · ${currentFeed.description}` : heading
+										}
+									>
+										{heading}
+									</h2>
+									{currentFeed?.site_url && (
+										<HeaderTooltip label="打开订阅网站">
+											<Button variant="ghost" size="icon-sm" asChild>
+												<a
+													href={currentFeed.site_url}
+													target="_blank"
+													rel="noopener noreferrer"
+													aria-label="打开订阅网站"
+												>
+													<ArrowUpRight size={14} className="icon-feed" aria-hidden="true" />
+													<span className="sr-only">打开订阅网站</span>
+												</a>
 											</Button>
 										</HeaderTooltip>
-									</div>
-									<fieldset
-										className="list-stats"
-										aria-label="当前订阅范围统计"
-										title="统计当前订阅范围的全部文章，不受搜索或阅读状态筛选影响"
+									)}
+									<HeaderTooltip
+										label={
+											currentFeed ? "订阅设置 · 名称、分类与翻译" : "阅读器设置 · 订阅、阅读与 AI"
+										}
 									>
 										<Button
-											type="button"
 											variant="ghost"
-											size="sm"
-											className="list-stat"
-											aria-label="查看范围内全部文章"
-											aria-pressed={filter.view === "all"}
-											onClick={() => choose({ ...filter, view: "all" })}
+											size="icon-sm"
+											aria-label={currentFeed ? "订阅设置" : "阅读器设置"}
+											aria-haspopup="dialog"
+											onClick={() =>
+												currentFeed ? manageFeed(currentFeed, "edit-feed") : setPanel("settings")
+											}
 										>
-											<Inbox size={12} className="icon-info" aria-hidden="true" />
-											<span>文章</span>
-											<strong>{total?.toLocaleString("zh-CN") ?? "—"}</strong>
+											<Settings size={15} className="icon-info" aria-hidden="true" />
 										</Button>
-										<Button
-											type="button"
-											variant="ghost"
-											size="sm"
-											className="list-stat"
-											aria-label="只看范围内未读文章"
-											aria-pressed={filter.view === "unread"}
-											onClick={() => choose({ ...filter, view: "unread" })}
-										>
-											<BookOpen size={12} className="icon-reading" aria-hidden="true" />
-											<span>未读</span>
-											<strong>{unread?.toLocaleString("zh-CN") ?? "—"}</strong>
-										</Button>
-										<div
-											className="list-stat"
-											title={`已读 ${(total ?? 0) - (unread ?? 0)} 篇；列表已载入 ${articles.length} 篇${pages.hasNextPage ? "，可继续加载" : ""}`}
-										>
-											<CheckCheck size={12} className="icon-save" aria-hidden="true" />
-											<span>已读</span>
-											<strong>{total === undefined ? "—" : `${readPercent}%`}</strong>
-										</div>
-									</fieldset>
-									{filter.search && (
-										<div className="list-meta">
-											<span className="list-context">
-												<Search size={12} className="icon-info" aria-hidden="true" />
-												<span title={`搜索「${filter.search}」`}>搜索「{filter.search}」</span>
-											</span>
-											<span className="list-count">
-												{articles.length} 篇{pages.hasNextPage ? "+" : ""}
-											</span>
-											<Button
-												variant="ghost"
-												size="icon-sm"
-												aria-label="清除搜索"
-												title="清除搜索"
-												onClick={() => choose({ ...filter, search: "" })}
-											>
-												<X size={12} aria-hidden="true" />
-											</Button>
-										</div>
-									)}
-								</div>
-								<div className="list-toolbar">
-									<div className="list-update-slot">
-										{pages.isError && pages.data ? (
-											<Button
-												variant="ghost"
-												size="sm"
-												disabled={pages.isFetching}
-												onClick={() => void vm.reloadArticles()}
-												title={pages.error.message}
-											>
-												更新失败，点击重试
-											</Button>
-										) : (
-											<Button
-												variant="ghost"
-												size="sm"
-												className="list-sync"
-												data-error={failed > 0 || undefined}
-												aria-label="查看当前同步状态"
-												title={
-													currentFeed?.last_error ||
-													`${scopeFeeds?.length ?? 0} 个订阅源 · 最新文章优先${lastFetched ? ` · 最近同步 ${new Date(lastFetched).toLocaleString("zh-CN")}` : ""}`
-												}
-												onClick={() =>
-													currentFeed && failed ? diagnose(currentFeed) : setPanel("logs")
-												}
-											>
-												{failed ? (
-													<CircleAlert size={12} aria-hidden="true" />
-												) : (
-													<Clock3 size={12} aria-hidden="true" />
-												)}
-												<span>{syncLabel}</span>
-											</Button>
-										)}
-									</div>
-									<HeaderTooltip label={currentFeed ? "刷新当前订阅 (R)" : "刷新全部订阅 (R)"}>
-										<span className="inline-flex">
-											<Button
-												variant="ghost"
-												size="icon-sm"
-												aria-label={currentFeed ? "刷新当前订阅" : "刷新全部订阅"}
-												disabled={vm.refresh.isPending || busy}
-												onClick={() => vm.refresh.mutate()}
-											>
-												<RefreshCw
-													size={13}
-													className={`icon-reading ${syncing ? "spinning" : ""}`}
-													aria-hidden="true"
-												/>
-											</Button>
-										</span>
 									</HeaderTooltip>
-									<HeaderTooltip label="搜索当前范围 (/) · J / K 切换文章">
+								</div>
+								<fieldset
+									className="list-stats"
+									aria-label="当前订阅范围统计"
+									title="统计当前订阅范围的全部文章，不受搜索或阅读状态筛选影响"
+								>
+									<Button
+										type="button"
+										variant="ghost"
+										size="sm"
+										className="list-stat"
+										aria-label="查看范围内全部文章"
+										aria-pressed={filter.view === "all"}
+										onClick={() => choose({ ...filter, view: "all" })}
+									>
+										<Inbox size={12} className="icon-info" aria-hidden="true" />
+										<span>文章</span>
+										<strong>{total?.toLocaleString("zh-CN") ?? "—"}</strong>
+									</Button>
+									<Button
+										type="button"
+										variant="ghost"
+										size="sm"
+										className="list-stat"
+										aria-label="只看范围内未读文章"
+										aria-pressed={filter.view === "unread"}
+										onClick={() => choose({ ...filter, view: "unread" })}
+									>
+										<BookOpen size={12} className="icon-reading" aria-hidden="true" />
+										<span>未读</span>
+										<strong>{unread?.toLocaleString("zh-CN") ?? "—"}</strong>
+									</Button>
+									<div
+										className="list-stat"
+										title={`已读 ${(total ?? 0) - (unread ?? 0)} 篇；列表已载入 ${articles.length} 篇${pages.hasNextPage ? "，可继续加载" : ""}`}
+									>
+										<CheckCheck size={12} className="icon-save" aria-hidden="true" />
+										<span>已读</span>
+										<strong>{total === undefined ? "—" : `${readPercent}%`}</strong>
+									</div>
+								</fieldset>
+								{filter.search && (
+									<div className="list-meta">
+										<span className="list-context">
+											<Search size={12} className="icon-info" aria-hidden="true" />
+											<span title={`搜索「${filter.search}」`}>搜索「{filter.search}」</span>
+										</span>
+										<span className="list-count">
+											{articles.length} 篇{pages.hasNextPage ? "+" : ""}
+										</span>
 										<Button
 											variant="ghost"
 											size="icon-sm"
-											aria-label="在当前范围搜索"
-											aria-haspopup="dialog"
+											aria-label="清除搜索"
+											title="清除搜索"
+											onClick={() => choose({ ...filter, search: "" })}
+										>
+											<X size={12} aria-hidden="true" />
+										</Button>
+									</div>
+								)}
+							</div>
+							<div className="list-toolbar">
+								<div className="list-update-slot">
+									{pages.isError && pages.data ? (
+										<Button
+											variant="ghost"
+											size="sm"
+											disabled={pages.isFetching}
+											onClick={() => void vm.reloadArticles()}
+											title={pages.error.message}
+										>
+											更新失败，点击重试
+										</Button>
+									) : (
+										<Button
+											variant="ghost"
+											size="sm"
+											className="list-sync"
+											data-error={failed > 0 || undefined}
+											aria-label="查看当前同步状态"
+											title={
+												currentFeed?.last_error ||
+												`${scopeFeeds?.length ?? 0} 个订阅源 · 最新文章优先${lastFetched ? ` · 最近同步 ${new Date(lastFetched).toLocaleString("zh-CN")}` : ""}`
+											}
+											onClick={() =>
+												currentFeed && failed ? diagnose(currentFeed) : setPanel("logs")
+											}
+										>
+											{failed ? (
+												<CircleAlert size={12} aria-hidden="true" />
+											) : (
+												<Clock3 size={12} aria-hidden="true" />
+											)}
+											<span>{syncLabel}</span>
+										</Button>
+									)}
+								</div>
+								<HeaderTooltip label={currentFeed ? "刷新当前订阅 (R)" : "刷新全部订阅 (R)"}>
+									<span className="inline-flex">
+										<Button
+											variant="ghost"
+											size="icon-sm"
+											aria-label={currentFeed ? "刷新当前订阅" : "刷新全部订阅"}
+											disabled={vm.refresh.isPending || busy}
+											onClick={() => vm.refresh.mutate()}
+										>
+											<RefreshCw
+												size={13}
+												className={`icon-reading ${syncing ? "spinning" : ""}`}
+												aria-hidden="true"
+											/>
+										</Button>
+									</span>
+								</HeaderTooltip>
+								<HeaderTooltip label="搜索当前范围 (/) · J / K 切换文章">
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										aria-label="在当前范围搜索"
+										aria-haspopup="dialog"
+										onClick={() => {
+											setSearch(filter.search);
+											setSearchOpen(true);
+										}}
+									>
+										<Search size={14} className="icon-info" aria-hidden="true" />
+									</Button>
+								</HeaderTooltip>
+								{currentFeed && (
+									<HeaderTooltip label="诊断订阅 · 连接、时效与替代 RSS">
+										<Button
+											variant="ghost"
+											size="icon-sm"
+											aria-label={`诊断 ${currentFeed.title}`}
+											onClick={() => diagnose(currentFeed)}
+										>
+											<Bug size={14} className="icon-feed" aria-hidden="true" />
+										</Button>
+									</HeaderTooltip>
+								)}
+								<HeaderTooltip label="将当前订阅范围全部标为已读">
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										aria-label="全部标为已读"
+										disabled={!unread || vm.markRead.isPending}
+										onClick={() => vm.markRead.mutate(filter)}
+									>
+										<CheckCheck size={15} className="icon-reading" aria-hidden="true" />
+									</Button>
+								</HeaderTooltip>
+							</div>
+							<div className="article-scroll" ref={list} key={visit}>
+								{pages.isPending || (!articles.length && feeds.isPending) ? (
+									<div className="empty-state" role="status">
+										<LoaderCircle className="spinning" size={22} />
+										正在读取文章…
+									</div>
+								) : (pages.isError && !pages.data) || (!articles.length && feeds.isError) ? (
+									<div className="empty-state" role="alert">
+										<h3>暂时无法读取文章</h3>
+										<p>{pages.error?.message || feeds.error?.message}</p>
+										<Button
 											onClick={() => {
-												setSearch(filter.search);
-												setSearchOpen(true);
+												void pages.refetch();
+												void feeds.refetch();
 											}}
 										>
-											<Search size={14} className="icon-info" aria-hidden="true" />
+											重试
 										</Button>
-									</HeaderTooltip>
-									{currentFeed && (
-										<HeaderTooltip label="诊断订阅 · 连接、时效与替代 RSS">
-											<Button
-												variant="ghost"
-												size="icon-sm"
-												aria-label={`诊断 ${currentFeed.title}`}
-												onClick={() => diagnose(currentFeed)}
-											>
-												<Bug size={14} className="icon-feed" aria-hidden="true" />
-											</Button>
-										</HeaderTooltip>
-									)}
-									<HeaderTooltip label="将当前订阅范围全部标为已读">
-										<Button
-											variant="ghost"
-											size="icon-sm"
-											aria-label="全部标为已读"
-											disabled={!unread || vm.markRead.isPending}
-											onClick={() => vm.markRead.mutate(filter)}
+									</div>
+								) : !articles.length ? (
+									<div className="empty-state">
+										<BookOpen size={28} />
+										<h3>{empty.title}</h3>
+										<p>{empty.description}</p>
+										<div className="empty-state-actions">
+											{empty.action === "add" && (
+												<Button size="sm" onClick={() => setPanel("add")}>
+													添加订阅
+												</Button>
+											)}
+											{empty.action === "search" && (
+												<Button size="sm" onClick={() => choose({ ...filter, search: "" })}>
+													重置关键词
+												</Button>
+											)}
+											{empty.action === "all" && (
+												<Button size="sm" onClick={() => choose({ ...filter, view: "all" })}>
+													查看全部文章
+												</Button>
+											)}
+											{empty.action === "home" && (
+												<Button size="sm" onClick={() => choose({ view: "all", search: "" })}>
+													返回全部文章
+												</Button>
+											)}
+											{(empty.action === "refresh" || empty.action === "syncing") && (
+												<>
+													<Button
+														size="sm"
+														disabled={vm.refresh.isPending || busy || empty.action === "syncing"}
+														onClick={() => vm.refresh.mutate()}
+													>
+														{empty.action === "syncing"
+															? "正在同步…"
+															: currentFeed
+																? "刷新订阅"
+																: "刷新全部订阅"}
+													</Button>
+													<Button
+														size="sm"
+														variant="outline"
+														onClick={() => (currentFeed ? diagnose(currentFeed) : setPanel("logs"))}
+													>
+														{currentFeed ? "诊断订阅源" : "查看抓取日志"}
+													</Button>
+												</>
+											)}
+										</div>
+									</div>
+								) : (
+									articles.map((article) => (
+										<button
+											type="button"
+											className={`article-item ${selected === article.id ? "selected" : ""} ${article.is_read ? "is-read" : ""}`}
+											key={article.id}
+											onClick={() => {
+												keyboardNavigation.current = false;
+												open(article);
+											}}
+											aria-current={selected === article.id ? "true" : undefined}
+											data-testid="article-item"
+											data-article-id={article.id}
 										>
-											<CheckCheck size={15} className="icon-reading" aria-hidden="true" />
-										</Button>
-									</HeaderTooltip>
-								</div>
-								<div className="article-scroll" ref={list} key={visit}>
-									{pages.isPending || (!articles.length && feeds.isPending) ? (
-										<div className="empty-state" role="status">
-											<LoaderCircle className="spinning" size={22} />
-											正在读取文章…
-										</div>
-									) : (pages.isError && !pages.data) || (!articles.length && feeds.isError) ? (
-										<div className="empty-state" role="alert">
-											<h3>暂时无法读取文章</h3>
-											<p>{pages.error?.message || feeds.error?.message}</p>
-											<Button
-												onClick={() => {
-													void pages.refetch();
-													void feeds.refetch();
-												}}
-											>
-												重试
-											</Button>
-										</div>
-									) : !articles.length ? (
-										<div className="empty-state">
-											<BookOpen size={28} />
-											<h3>{empty.title}</h3>
-											<p>{empty.description}</p>
-											<div className="empty-state-actions">
-												{empty.action === "add" && (
-													<Button size="sm" onClick={() => setPanel("add")}>
-														添加订阅
-													</Button>
-												)}
-												{empty.action === "search" && (
-													<Button size="sm" onClick={() => choose({ ...filter, search: "" })}>
-														重置关键词
-													</Button>
-												)}
-												{empty.action === "all" && (
-													<Button size="sm" onClick={() => choose({ ...filter, view: "all" })}>
-														查看全部文章
-													</Button>
-												)}
-												{empty.action === "home" && (
-													<Button size="sm" onClick={() => choose({ view: "all", search: "" })}>
-														返回全部文章
-													</Button>
-												)}
-												{(empty.action === "refresh" || empty.action === "syncing") && (
-													<>
-														<Button
-															size="sm"
-															disabled={vm.refresh.isPending || busy || empty.action === "syncing"}
-															onClick={() => vm.refresh.mutate()}
-														>
-															{empty.action === "syncing"
-																? "正在同步…"
-																: currentFeed
-																	? "刷新订阅"
-																	: "刷新全部订阅"}
-														</Button>
-														<Button
-															size="sm"
-															variant="outline"
-															onClick={() =>
-																currentFeed ? diagnose(currentFeed) : setPanel("logs")
-															}
-														>
-															{currentFeed ? "诊断订阅源" : "查看抓取日志"}
-														</Button>
-													</>
-												)}
+											<div className="article-item-meta">
+												<span>
+													<span className="feed-letter">{article.feed_title.slice(0, 1)}</span>
+													{article.feed_title}
+												</span>
+												<time dateTime={article.published_at}>
+													{dateLabel(article.published_at)}
+												</time>
 											</div>
-										</div>
-									) : (
-										articles.map((article) => (
-											<button
-												type="button"
-												className={`article-item ${selected === article.id ? "selected" : ""} ${article.is_read ? "is-read" : ""}`}
-												key={article.id}
-												onClick={() => {
-													keyboardNavigation.current = false;
-													open(article);
-												}}
-												aria-current={selected === article.id ? "true" : undefined}
-												data-testid="article-item"
-												data-article-id={article.id}
-											>
-												<div className="article-item-meta">
-													<span>
-														<span className="feed-letter">{article.feed_title.slice(0, 1)}</span>
-														{article.feed_title}
-													</span>
-													<time dateTime={article.published_at}>
-														{dateLabel(article.published_at)}
-													</time>
-												</div>
-												<h3>
-													<span className="unread-dot" aria-hidden="true" />
-													{titleOf(article)}
-												</h3>
-												<p>{article.translated_description || article.description}</p>
-												<div className="article-item-foot">
-													<span>
-														{article.translated_title ? (
-															<>
-																<Sparkles size={11} className="icon-ai" aria-hidden="true" /> AI
-																译文
-															</>
-														) : (
-															"阅读全文"
-														)}
-													</span>
-													<span>
-														{Boolean(article.is_starred) && <Star size={12} className="starred" />}
-														{Boolean(article.is_later) && <Bookmark size={12} />}
-														<ChevronRight size={12} />
-													</span>
-												</div>
-											</button>
-										))
-									)}
-									{pages.hasNextPage && (
-										<Button
-											variant="ghost"
-											size="sm"
-											className="mx-auto my-2 flex"
-											onClick={() => void pages.fetchNextPage()}
-											disabled={pages.isFetchingNextPage}
-										>
-											<ArrowDown size={14} />
-											{pages.isFetchingNextPage ? "正在读取…" : "加载更多文章"}
-										</Button>
-									)}
-								</div>
-							</section>
-							<Reader
-								key={selected}
-								article={detail.data}
-								loading={Boolean(selected) && detail.isPending}
-								error={detail.error?.message}
-								selected={Boolean(selected)}
-								navigationKey={vm.navigationKey}
-								preferences={pref}
-								translation={translation}
-								onTranslation={setTranslation}
-								onBack={back}
-								onDiscover={() => setPanel("discover")}
-								onStatus={(body) => {
-									if (selected) articleWrite.mutate({ id: selected, body });
-								}}
-								onAction={(kind, force) => {
-									if (selected && !vm.actionBusy) action.mutate({ id: selected, kind, force });
-								}}
-								onAiSettings={() => {
-									setSettingsTab("ai");
-									setPanel("settings");
-								}}
-								ai={vm.ai.data}
-								actionError={vm.actionError}
-								statusBusy={vm.statusBusy}
-								actionBusy={vm.actionBusy}
-							/>
-						</ContentIsland>
-					</div>
-					<footer className="app-footer">
+											<h3>
+												<span className="unread-dot" aria-hidden="true" />
+												{titleOf(article)}
+											</h3>
+											<p>{article.translated_description || article.description}</p>
+											<div className="article-item-foot">
+												<span>
+													{article.translated_title ? (
+														<>
+															<Sparkles size={11} className="icon-ai" aria-hidden="true" /> AI 译文
+														</>
+													) : (
+														"阅读全文"
+													)}
+												</span>
+												<span>
+													{Boolean(article.is_starred) && <Star size={12} className="starred" />}
+													{Boolean(article.is_later) && <Bookmark size={12} />}
+													<ChevronRight size={12} />
+												</span>
+											</div>
+										</button>
+									))
+								)}
+								{pages.hasNextPage && (
+									<Button
+										variant="ghost"
+										size="sm"
+										className="mx-auto my-2 flex"
+										onClick={() => void pages.fetchNextPage()}
+										disabled={pages.isFetchingNextPage}
+									>
+										<ArrowDown size={14} />
+										{pages.isFetchingNextPage ? "正在读取…" : "加载更多文章"}
+									</Button>
+								)}
+							</div>
+						</section>
+						<Reader
+							key={selected}
+							article={detail.data}
+							loading={Boolean(selected) && detail.isPending}
+							error={detail.error?.message}
+							selected={Boolean(selected)}
+							mobile={mobile}
+							navigationKey={vm.navigationKey}
+							preferences={pref}
+							translation={translation}
+							onTranslation={setTranslation}
+							onBack={back}
+							onDiscover={() => setPanel("discover")}
+							onStatus={(body) => {
+								if (selected) articleWrite.mutate({ id: selected, body });
+							}}
+							onAction={(kind, force) => {
+								if (selected && !vm.actionBusy) action.mutate({ id: selected, kind, force });
+							}}
+							onAiSettings={() => {
+								setSettingsTab("ai");
+								setPanel("settings");
+							}}
+							ai={vm.ai.data}
+							actionError={vm.actionError}
+							statusBusy={vm.statusBusy}
+							actionBusy={vm.actionBusy}
+						/>
+					</ContentIsland>
+					<footer className={selected ? "app-footer is-reading" : "app-footer"}>
 						<span>GOOD WORDS. FRESH IDEAS.</span>
 						<span>
 							保持好奇，持续阅读 <span className="footer-spark">✳</span>

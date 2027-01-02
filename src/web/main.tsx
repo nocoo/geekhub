@@ -39,7 +39,6 @@ createRoot(root).render(
 						<Toaster
 							position="bottom-right"
 							offset={20}
-							mobileOffset={12}
 							visibleToasts={3}
 							customAriaLabel="操作通知"
 						/>

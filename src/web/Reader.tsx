@@ -1,4 +1,5 @@
 import { Badge, Button } from "@nocoo/basalt";
+import { AppHeader, HeaderAction } from "@nocoo/basalt/components/app-header";
 import { Empty } from "@nocoo/basalt/components/empty";
 import { Kbd } from "@nocoo/basalt/components/kbd";
 import {
@@ -33,6 +34,7 @@ interface Props {
 	loading: boolean;
 	error?: string;
 	selected: boolean;
+	mobile?: boolean;
 	navigationKey: string;
 	preferences: Preferences;
 	translation: boolean;
@@ -53,6 +55,7 @@ export function Reader({
 	loading,
 	error,
 	selected,
+	mobile = false,
 	navigationKey,
 	preferences,
 	translation,
@@ -122,6 +125,18 @@ export function Reader({
 	if (loading || !article)
 		return (
 			<section className="reader" aria-label="阅读器">
+				<AppHeader
+					className="md:hidden reader-mobile-header"
+					density="compact"
+					sticky="mobile"
+					title={error ? "无法打开文章" : "正在打开文章"}
+					titleAs={mobile ? "h1" : "span"}
+					leading={
+						<HeaderAction label="返回" tooltip={false} onClick={onBack}>
+							<ArrowLeft size={18} aria-hidden="true" />
+						</HeaderAction>
+					}
+				/>
 				<div className="reader-toolbar">
 					<Button variant="ghost" size="sm" onClick={onBack}>
 						<ArrowLeft size={16} />
@@ -140,6 +155,63 @@ export function Reader({
 		);
 	return (
 		<section className="reader" aria-label="阅读器">
+			<AppHeader
+				className="md:hidden reader-mobile-header"
+				density="compact"
+				sticky="mobile"
+				title={article.feed_title}
+				titleAs="span"
+				leading={
+					<HeaderAction label="返回文章列表" tooltip={false} onClick={onBack}>
+						<ArrowLeft size={18} aria-hidden="true" />
+					</HeaderAction>
+				}
+				actions={
+					<>
+						<HeaderAction
+							label={article.is_starred ? "取消收藏" : "收藏文章"}
+							tooltip={false}
+							aria-pressed={Boolean(article.is_starred)}
+							disabled={statusBusy}
+							onClick={() => onStatus({ is_starred: !article.is_starred })}
+						>
+							<Star
+								size={17}
+								className={article.is_starred ? "starred" : "icon-save"}
+								aria-hidden="true"
+							/>
+						</HeaderAction>
+						<HeaderAction
+							label={article.is_later ? "移出稍后阅读" : "稍后阅读"}
+							tooltip={false}
+							aria-pressed={Boolean(article.is_later)}
+							disabled={statusBusy}
+							onClick={() => onStatus({ is_later: !article.is_later })}
+						>
+							<Bookmark
+								size={17}
+								className={article.is_later ? "bookmarked" : "icon-later"}
+								aria-hidden="true"
+							/>
+						</HeaderAction>
+						<HeaderAction
+							label={article.is_read ? "标为未读" : "标为已读"}
+							tooltip={false}
+							disabled={statusBusy}
+							onClick={() => onStatus({ is_read: !article.is_read })}
+						>
+							{article.is_read ? (
+								<Check size={17} className="icon-reading" aria-hidden="true" />
+							) : (
+								<BookOpen size={17} className="icon-reading" aria-hidden="true" />
+							)}
+						</HeaderAction>
+						<HeaderAction label="打开原文" aria-label="打开原文" tooltip={false} href={article.url}>
+							<ArrowUpRight size={18} aria-hidden="true" />
+						</HeaderAction>
+					</>
+				}
+			/>
 			<div className="reader-toolbar">
 				<div>
 					<Button variant="ghost" size="icon" aria-label="返回文章列表" onClick={onBack}>
