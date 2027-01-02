@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.5.9 — 2027-01-02
+
+- Upgrade `@nocoo/basalt` to `^3.10.5` and align mobile Safari shell, safe-area metadata (`viewport-fit=cover`, light/dark `theme-color` `#f2f2f2` / `#131313`, L0 `html` background, root `min-height: 100%`), and Basalt `Toaster` safe-area mobile offset.
+- Adopt CSS-first `hidden md:flex` desktop rail with persistent `<SidebarDrawer>`, `<AppHeaderMenuButton className="md:hidden" />`, direct-child `<ContentIsland>` (`inset` list view and `edge-to-edge` mobile reader with a single compact sticky `<AppHeader>`), natural mobile document scrolling below `768px`, and desktop `>= 768px` split-pane parity.
+- Fix mobile Settings tab label visibility under Basalt 3.10.5 (`wrapInlineControlLabels`), harden Activity/Settings dialogs for safe-area and landscape viewports (`320x568`, `390x844`, `734x343`), harden custom CSS grids with `minmax(0, 1fr)`, and include recent dependency updates (`cf` `1.4.0`, `vite` `8.4.6`, `ai` `7.1.23`, `@tanstack/react-query` `5.109.0`, `ws` `^8.23.4`).
+
 ## v1.5.8 — 2026-12-29
 
 - Harden `/api/live` per `system1-live` (B2): replace business-table `settings` query with `SELECT 1 AS ok`, add explicit `!env.DB` check and shared 2,000 ms `withDeadline` timeout, return HTTP `503` `status: "down"` with `checks: { db }` and `console.error`, and set `Content-Type: application/json; charset=utf-8`, `Cache-Control: no-store`, `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`.
